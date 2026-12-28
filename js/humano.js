@@ -3,9 +3,9 @@
 // vM: material (0 placa, 1 malha, 2 couro, 3 pano, 4 pele, 5 escuro, 6 madeira, 7 lâmina, 8 face do escudo)
 const HUMANO_PARS = 'flat in float vM;in vec2 vAD;in vec2 vEsc;uniform sampler2D tMe,tMeN,tMad;';
 const HUMANO_FS = /* glsl */`
-  int m=int(vM+.5);vec3 w=pesoTri(vNR);float s1=semc*17.;vec4 me=tri(tMe,vPR*1.9+s1,w),mn=tri(tMeN,vPR*1.9+s1,w);vec4 ru=texture2D(uRuido,vPR.xy*.8+s1),r2=texture2D(uRuido,vPR.zy*2.6+s1*.7+vPR.x);float fer=clamp(mn.w*ferrugem*1.35,0.,1.);
+  int m=int(vM+.5);vec3 w=pesoTri(vNR);float s1=semc*17.;vec4 me=mix(tri(tMe,vPR*3.1+s1,w),tri(tMe,vPR*9.7+s1,w),.45),mn=mix(tri(tMeN,vPR*3.1+s1,w),tri(tMeN,vPR*9.7+s1,w),.45);vec4 ru=texture2D(uRuido,vPR.xy*.8+s1),r2=texture2D(uRuido,vPR.zy*2.6+s1*.7+vPR.x);float fer=clamp(mn.w*ferrugem*1.35,0.,1.)*.82;
   vec3 dn=vec3(0.);
-  if(m==0||m==7){alb=mix(vec3(.40,.395,.385)*(.72+.5*ru.x),cor2(me)*1.25,m==7?fer*.4:fer);met=mix(1.,.15,fer*(m==7?.4:1.));rug=mix(m==7?.24:.36,.88,fer)+.10*ru.y;dn=vec3(mn.xy*2.-1.,0.)*.5;}
+  if(m==0||m==7){alb=mix(vec3(.30,.295,.285)*(.72+.5*ru.x),cor2(me)*1.35+vec3(.018,.010,.005),m==7?fer*.4:fer);met=mix(1.,.38,fer*(m==7?.4:1.));rug=mix(m==7?.24:.36,.88,fer)+.10*ru.y;dn=vec3(mn.xy*2.-1.,0.)*.5;}
   else if(m==1){vec2 q=vPR.xy*vec2(150.,170.);q.x+=step(1.,mod(q.y,2.));vec2 f=fract(q)-.5;float an=smoothstep(.5,.3,abs(length(f)-.3)*2.6);float lo=smoothstep(26.,7.,length(cameraPosition-vPW));alb=mix(vec3(.17,.165,.16),mix(vec3(.04),vec3(.30,.29,.28),an),lo)*(.7+.6*ru.x);alb=mix(alb,vec3(.12,.055,.028),fer*.7);met=.75*(1.-fer*.6);rug=.55;dn=vec3(f,0.)*lo*.7;oc*=mix(.8,.55+.45*an,lo);}
   else if(m==2){alb=vec3(.085,.052,.032)*(.6+.9*ru.x);rug=.62+.2*r2.x;}
   else if(m==3){float tr=sin(vPR.x*700.)*sin(vPR.y*700.);float lo=smoothstep(12.,4.,length(cameraPosition-vPW));alb=pano*(.55+.9*ru.x)*(1.+.12*tr*lo);rug=.95;}
@@ -15,7 +15,7 @@ const HUMANO_FS = /* glsl */`
   else{vec2 q=vEsc*2.-1.;vec4 md=texture2D(tMad,vEsc*vec2(1.,.8)+s1);float fx=step(abs(q.x),.16)+step(abs(q.y-.12),.15);float un=step(1.,fx);vec3 cp=mix(pano*1.15,vec3(.30,.275,.22),un);float des=smoothstep(.52,.66,ru.y+.3*r2.x);alb=mix(cp,cor2(md)*1.2,des);rug=.74;dn=vec3(0.);}
   // lama nas pernas, sangue seco, cavidades encardidas
   float la=smoothstep(.95,.1,vPR.y+(ru.x-.5)*1.1);vec3 lam=vec3(.072,.054,.038);alb=mix(alb,lam,la*.85);met*=1.-la*.85;rug=mix(rug,.9,la*.8);
-  float sg=smoothstep(.60,.72,ru.y+r2.z*.22+sangue*.34-.1);alb=mix(alb,vec3(.070,.008,.006),sg*.85);met*=1.-sg*.8;rug=mix(rug,.42,sg);alb*=mix(.35,1.,vAD.x);
+  float sg=smoothstep(.60,.80,ru.y+r2.z*.30+sangue*.30-.13);alb=mix(alb,vec3(.070,.008,.006),sg*.85);met*=1.-sg*.8;rug=mix(rug,.42,sg);alb*=mix(.35,1.,vAD.x);
   alb=mix(alb,vec3(.014,.012,.011)*(.7+ru.x),queima);met*=1.-queima;rug=mix(rug,.96,queima);emi+=vec3(1.,.2,.03)*queima*(1.-queima)*4.*smoothstep(.55,.7,r2.x)*2.*uFogoG;
   nw=normalize(nw+dn.x*vec3(.6,.0,.6)+dn.y*vec3(0.,.8,0.));oc*=vAD.x;oe=oc;molha(alb,rug,nw,met>.4?.25:.9);`;
 const uTexHumano = () => ({ tMe: { value: J.tex.metal }, tMeN: { value: J.tex.metalN }, tMad: { value: J.tex.madeira } });

@@ -11,8 +11,9 @@ J.iniciaEntrada = function (tela) {
   tela.addEventListener('mousedown', e => { if (E.toque || !J.jogo.ativo) return; E.captura(); if (E.preso || E.semTrava) desce('M' + e.button); }); addEventListener('mouseup', e => sobe('M' + e.button));
   // sem captura do ponteiro (página embutida), mover o mouse perto da borda também gira
   E.captura = () => { if (E.preso || E.toque) return; try { const p = tela.requestPointerLock(); if (p && p.catch) p.catch(() => { E.semTrava = true; }); } catch { E.semTrava = true; } };
-  document.addEventListener('pointerlockchange', () => { const a = E.preso; E.preso = document.pointerLockElement === tela; if (a && !E.preso && J.jogo.ativo && !E.semTrava) J.jogo.pausa(true); }); document.addEventListener('pointerlockerror', () => { E.semTrava = true; });
+  document.addEventListener('pointerlockchange', () => { const a = E.preso; E.preso = document.pointerLockElement === tela; if (E.preso) E.semTrava = false; if (a && !E.preso && J.jogo.ativo && !E.semTrava) J.jogo.pausa(true); }); document.addEventListener('pointerlockerror', () => { E.semTrava = true; });
   addEventListener('mousemove', e => { if (E.toque || !J.jogo.ativo) return; if (E.preso || E.semTrava) { E.dx += prende(e.movementX, -140, 140); E.dy += prende(e.movementY, -140, 140); } E.mx = e.clientX / innerWidth * 2 - 1; E.my = e.clientY / innerHeight * 2 - 1; });
+  E.borda = dt => { if (E.toque || E.preso || !E.semTrava) return; const f = v => Math.sign(v || 0) * suave(.62, 1, Math.abs(v || 0)); E.dx += f(E.mx) * 900 * dt; E.dy += f(E.my) * 420 * dt; };
   // ---------- toque ----------
   const al = document.getElementById('toque'), dir = document.getElementById('direcional'), pino = dir.firstElementChild; let idD = null, idO = null, ox = 0, oy = 0, lx = 0, ly = 0;
   E.usaToque = v => { E.toque = v; document.body.classList.toggle('toque', v); };

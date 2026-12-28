@@ -112,6 +112,7 @@ J.iniciaTerreno = function (cena, R) {
         molha(a,ru,N,1.-nv*.6);float on=uChuva*smoothstep(50.,8.,dist);vec2 ri=vec2(0.);if(on>.01){for(int i=0;i<2;i++){vec2 q=p*(1.7+float(i)*.9),ic=floor(q),fc=fract(q)-.5;float hh=hs(ic+float(i)*19.);float tt=fract(uT*1.3+hh);float rr=length(fc);ri+=fc/max(rr,.02)*sin(rr*46.-tt*30.)*exp(-pow((rr-tt*.45)*14.,2.))*(1.-tt);}}
         a=mix(a,a*.38,poca);ru=mix(ru,.045,poca);nn=normalize(mix(nn,N,poca*.93)+vec3(ri.x,0.,ri.y)*.22*on*max(poca,.2));cav=mix(cav,1.,poca);
         float pulso=.6+.4*sin(uT*2.3+r1.x*30.)*sin(uT*3.7+r1.z*20.);float fenda=smoothstep(.55,.2,cl.a+.25*r1.z);emi=vec3(1.,.21,.03)*pow(mk.g,2.2)*fenda*pulso*3.2*uFogoG+vec3(1.,.09,.01)*mk.g*mk.g*.05*uFogoG;
+        float lg=smoothstep(90.,340.,dist);ru=max(ru,.56*lg);nn=normalize(mix(nn,N,.6*lg));
         alb=a;rug=ru;nw=nn;oc=cav;oe=mix(cav,1.,.4);`.replace("ARES", String(J.q.marca * 2)),
     }); cena.add(m); return { m, u, esp: esp0 * 2 ** n };
   });

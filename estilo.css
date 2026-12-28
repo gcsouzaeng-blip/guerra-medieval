@@ -36,17 +36,18 @@ fieldset button[aria-pressed=true]{color:var(--osso);border-color:var(--sangue);
 
 /* interface de jogo */
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.85);display:none}
-body:not(.carregando):not(.menu):not(.fim) #hud{display:block}
+body:not(.carregando):not(.menu):not(.fim):not(.pausa) #hud{display:block}
 #mira{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:1px solid rgba(228,220,203,.55);transform:rotate(45deg) scale(.62)}
 #mira::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--osso)}
 #objetivos{position:absolute;left:calc(26px + var(--l1));top:calc(20px + var(--t1));list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:1.05rem}
 #objetivos li{display:flex;gap:10px;align-items:center}
-#objetivos i{width:9px;height:9px;border:1.5px solid var(--osso2);transform:rotate(45deg);flex:none}
+#objetivos i{width:9px;height:9px;border:1.5px solid var(--osso);box-shadow:0 0 3px rgba(0,0,0,.8);background:rgba(12,11,9,.35);transform:rotate(45deg);flex:none}
 #objetivos .feito{color:var(--osso2)}
 #objetivos .feito i{background:var(--sangue);border-color:var(--sangue)}
 #objetivos .moral{margin-top:7px;font-size:.95rem;color:#cfc5b1;gap:9px}
 #objetivos b{font-weight:400}
 #objetivos em{font-style:normal}
+#objetivos .moral>*{white-space:nowrap;flex:none}
 .fino{height:4px;width:90px}
 #chefe{position:absolute;left:50%;top:calc(24px + var(--t1));transform:translateX(-50%);width:min(440px,46vw);text-align:center;opacity:0;transition:opacity .5s}
 #chefe.on{opacity:1}
@@ -76,6 +77,7 @@ body:not([data-modo=voo]) #voo{display:none}
 .marca{position:absolute;left:0;top:0;width:0;height:0}
 .marca i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border:2px solid var(--osso);transform:rotate(45deg);background:rgba(10,9,7,.4)}
 .marca b{position:absolute;left:14px;top:-11px;white-space:nowrap;font-weight:600;font-size:.95rem}
+.marca.dir b{left:auto;right:14px}
 .marca.fora b{display:none}
 .marca.alvo i{border-color:var(--brasa)}
 .marca.meu i{border-color:var(--sangue);background:var(--sangue)}
@@ -93,7 +95,7 @@ body.toque:not(.menu):not(.carregando):not(.pausa):not(.fim) #toque{display:bloc
 #botoes .g{background:rgba(158,43,31,.72);grid-row:span 2}
 #botoes .ap{background:var(--brasa)}
 .toque #ajuda{display:none}
-.toque #barras{bottom:auto;top:calc(122px + var(--t1));width:190px;gap:4px}
+.toque #barras{bottom:auto;top:calc(130px + var(--t1));width:190px;gap:4px}
 .toque .linha{grid-template-columns:62px 1fr;font-size:.86rem}
 .toque #objetivos{font-size:.9rem;top:calc(12px + var(--t1));left:calc(16px + var(--l1));gap:2px}
 .toque #barras{left:calc(16px + var(--l1))}
@@ -111,5 +113,5 @@ body.toque:not(.menu):not(.carregando):not(.pausa):not(.fim) #toque{display:bloc
   #chefe{top:auto;bottom:calc(200px + var(--b1));width:70vw}
   #fala{top:30%;font-size:1.2rem}
 }
-@media (max-height:460px){.menu #inicio{gap:10px;justify-content:flex-start;padding-top:calc(14px + var(--t1))}h1{font-size:2.6rem}.sub{font-size:1rem;max-width:60ch}.escolhas{gap:4px}.forte{padding:8px 24px}#fala{top:16%}}
+@media (max-height:460px){.menu #inicio{gap:10px;justify-content:flex-start;padding-top:calc(14px + var(--t1))}h1{font-size:2.6rem}.sub{font-size:1rem;max-width:60ch}.escolhas{gap:4px}.forte{padding:8px 24px}#fala{top:calc(14px + var(--t1));left:58%;width:44vw;font-size:1.15rem}#chefe{top:auto;bottom:calc(14px + var(--b1));width:34vw;left:44%}}
 @media (prefers-reduced-motion:reduce){.trilho.baixo,.marca.perigo i{animation:none}}

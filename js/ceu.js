@@ -8,7 +8,7 @@ const MOMENTOS = [
   { h: .55, el: -30, luz: [.44, .56, .8], i: 1.9, topo: [.013, .019, .033], hor: [.046, .058, .080], halo: [.0, .0, .0], nev: [.046, .056, .074], den: 1.0, ev: 2.9, noite: 1 },
   { h: .82, el: -30, luz: [.44, .56, .8], i: 1.9, topo: [.013, .019, .033], hor: [.046, .058, .080], halo: [.0, .0, .0], nev: [.046, .056, .074], den: 1.0, ev: 2.9, noite: 1 },
   { h: .92, el: -3, luz: [.9, .42, .26], i: .0, topo: [.03, .042, .066], hor: [.20, .15, .135], halo: [.6, .25, .12], nev: [.12, .108, .108], den: 1.45, ev: 1.6, noite: .6 },
-  { h: 1, el: 9, luz: [1.0, .74, .55], i: 4.8, topo: [.15, .18, .22], hor: [.58, .50, .43], halo: [.9, .6, .38], nev: [.46, .42, .37], den: 1.35, ev: .98, noite: 0 },
+  { h: 1, el: 9, luz: [1.0, .74, .55], i: 4.8, topo: [.15, .18, .22], hor: [.58, .50, .43], halo: [.9, .6, .38], nev: [.46, .42, .37], den: 1.35, ev: 1.12, noite: 0 },
 ];
 const CEU_GLSL = /* glsl */`
 uniform vec3 uTopo,uHor,uHalo,uSolDir,uSolCor,uLuaDir;uniform float uNoite,uNuv,uT,uRelampago,uDisco;uniform sampler2D uRuido;uniform vec3 uNevoaCor;
