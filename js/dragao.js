@@ -1,11 +1,11 @@
 // Dragão: malha com esqueleto, escamas com deslocamento, membranas com espalhamento sob a pele, animação procedural.
 'use strict';
 const _v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _q = () => new THREE.Quaternion(), EX = _v(1, 0, 0), EY = _v(0, 1, 0), EZ = _v(0, 0, 1), CENTRO = 4;
-// rival: o mesmo corpo em pele negra, sem sela nem cavaleiro
+// o do jogador é negro, com sela e rédeas; o rival é o mesmo corpo em pele vermelha, sem cavaleiro
 J.criaDragao = function (cena, rival = false) {
   const D = { p: _v(), v: _v(), yaw: 0, pitch: 0, roll: 0, q: _q(), fase: 0, bat: 0, dobra: 0, mergulho: 0, olhaY: 0, olhaP: 0, boca: 0, andaF: 0, giro: 0, chao: 0, vida: 100, asas: 100, calor: 100, folego: 100, ataque: null, tA: 0, alvoAtaque: _v(), recuo: 0 }; if (!rival) J.dragao = D;
   const esq = D.esq = esqueleto(OSSOS.dragao), B = esq.por, g = D.g = new THREE.Group(); g.add(esq.raiz); cena.add(g);
-  const X = J.tex, uni = D.u = { tEs: { value: X.escama }, tEsN: { value: X.escamaN }, tMe: { value: X.metal }, tMeN: { value: X.metalN }, tMb: { value: X.membrana }, tMbN: { value: X.membranaN }, uFerida: { value: 0 }, uRasgo: { value: .0 }, uLama: { value: .35 }, uLuz: J.part ? J.part.luz : { value: new THREE.Vector4() }, uBrilho: { value: 0 }, uNegro: { value: rival ? 1 : 0 } };
+  const X = J.tex, uni = D.u = { tEs: { value: X.escama }, tEsN: { value: X.escamaN }, tMe: { value: X.metal }, tMeN: { value: X.metalN }, tMb: { value: X.membrana }, tMbN: { value: X.membranaN }, uFerida: { value: 0 }, uRasgo: { value: .0 }, uLama: { value: .35 }, uLuz: J.part ? J.part.luz : { value: new THREE.Vector4() }, uBrilho: { value: 0 }, uNegro: { value: rival ? 0 : 1 } };
   // pesos de material separados, para interpolar sem faixas falsas
   for (const n of ['dragao_corpo', 'dragao_corpoLeve', 'dragao_duras']) { const ge = geometria(n); if (ge.attributes.aMat) continue; const d = ge.attributes.aDados.array, k = ge.attributes.aDados.count, m = new Uint8Array(k * 4); for (let i = 0; i < k; i++) { const t = Math.round(d[i * 4] / 20); m[i * 4] = t === 6 ? 255 : 0; m[i * 4 + 1] = t === 5 ? 255 : 0; m[i * 4 + 2] = t === 3 ? 255 : 0; m[i * 4 + 3] = t === 1 ? 255 : 0; } ge.setAttribute('aMat', new THREE.BufferAttribute(m, 4, true)); }
   const cic = [[-.95, 4.75, 1.9, -.55, 3.0, 2.45], [1.02, 4.2, .6, .98, 3.3, -.9], [-.98, 4.3, -.4, -1.0, 3.1, -1.0], [-1.0, 4.45, -.7, -1.02, 3.2, -1.35], [.42, 5.6, 5.2, .5, 4.6, 4.35], [-.3, 6.62, 8.75, -.38, 6.1, 7.6], [.36, 6.75, 7.7, .28, 6.35, 8.5], [1.6, 3.2, -1.7, 1.5, 2.1, -1.2], [-1.55, 2.9, 1.6, -1.6, 1.9, .9], [-.5, 3.5, -4.0, -.55, 2.8, -5.3], [3.2, 5.25, .1, 2.2, 5.3, .7]];
@@ -35,8 +35,10 @@ J.criaDragao = function (cena, rival = false) {
       // osso e chifre
       float os=vMt.w;float an=sin(vD.w*150.+r2.x*5.);vec3 co=mix(vec3(.060,.048,.038),vec3(.36,.31,.225),smoothstep(.05,.85,vD.w))*(.78+.12*an+.4*(r2.x-.5));co=mix(co,vec3(.07,.012,.008),smoothstep(.5,.7,r1.y+.2*vD.w)*.5);a=mix(a,co,os);ru=mix(ru,.42+.2*r2.y,os);dn=mix(dn,vec3(0.,an*.06,an*.06),os);cv=mix(cv,vD.y,os);
       // brilho do fogo subindo pela garganta
-      emi=vec3(1.,.20,.03)*uBrilho*uFogoG*(vMt.z*5.+ven*smoothstep(3.,6.8,vPR.z)*smoothstep(.62,.95,1.-bv+.2*r2.x)*1.4)+uNegro*vec3(1.,.17,.02)*uFogoG*smoothstep(.30,.10,e.a)*smoothstep(.50,.72,r1.x)*(1.-vMt.x)*(1.-vMt.y)*(1.-vMt.w)*(.35+.25*sin(uT*1.7+vPR.z*2.));
-      vec3 Nr=normalize(nr+dn);vec3 T0=normalize(nw);nw=normalize(T0+(Nr-nr)*1.05*vec3(1.));alb=a;rug=ru;met=me_;oc=cv*mix(.25,1.,vD.y);oe=oc;molha(alb,rug,nw,.55*(1.-f));`,
+      emi=vec3(1.,.20,.03)*uBrilho*uFogoG*(vMt.z*5.+ven*smoothstep(3.,6.8,vPR.z)*smoothstep(.62,.95,1.-bv+.2*r2.x)*1.4)+uNegro*vec3(1.,.17,.02)*uFogoG*smoothstep(.30,.10,e.a)*smoothstep(.50,.72,r1.x)*(1.-vMt.x)*(1.-vMt.y)*(1.-vMt.w)*(.35+.25*sin(uT*1.7+vPR.z*2.))*(1.+1.6*uNoite);
+      vec3 Nr=normalize(nr+dn);vec3 T0=normalize(nw);nw=normalize(T0+(Nr-nr)*1.05*vec3(1.));alb=a;rug=ru;met=me_;oc=cv*mix(.25,1.,vD.y);oe=oc;molha(alb,rug,nw,.55*(1.-f));
+      // a pele negra se destaca pelo contorno que recebe do céu, mais forte à noite
+      if(uNegro>.5){float bo=1.-max(0.,dot(nw,Vw));emi+=mix(uNevoaCor,uCeuCor,.5)*oc*(.010+.30*bo*bo*bo+uNoite*(.12+1.1*bo*bo))*(.55+.9*e.a);}`,
   };
   // normal de detalhe calculado na pose de repouso e girado pelo osso: passa a rotação ao fragmento
   corpoDef.vsPars += 'varying vec3 vRx,vRy,vRz;'; corpoDef.vsFim = `{mat4 sk=bindMatrixInverse*(skinWeight.x*getBoneMatrix(skinIndex.x)+skinWeight.y*getBoneMatrix(skinIndex.y))*bindMatrix;mat3 r=mat3(modelMatrix)*mat3(sk);vRx=r[0];vRy=r[1];vRz=r[2];}`;
@@ -48,11 +50,11 @@ J.criaDragao = function (cena, rival = false) {
     nome: 'membrana', side: THREE.DoubleSide, uni, preen: .55, vsPars: 'attribute vec4 aDados;varying vec4 vD;uniform vec4 uAsaB;', vsNormal: 'vD=aDados;', fsPars: 'varying vec4 vD;uniform sampler2D tMb,tMbN;uniform float uRasgo,uFerida,uNegro;uniform vec4 uLuz;', fsRecorte: RASGO,
     vs: 'float bo=sin(aDados.x*3.1416)*aDados.y;transformed.y+=bo*(.16*sin(uT*9.+position.x*1.1+position.z*.9)*.5+.05*sin(uT*23.+position.z*3.))*aDados.w*.7;',
     fs: RASGO + /* glsl */`vec2 q=vPR.xz*.15;vec4 m=texture2D(tMb,q),n=texture2D(tMbN,q);vec4 r1=texture2D(uRuido,vPR.xz*.05),r2=texture2D(uRuido,vPR.xz*.6);
-      float esp=clamp(n.w*.75+.22+.35*smoothstep(.12,.0,min(vD.x,1.-vD.x))+.25*(1.-vD.y),0.,1.4);float leq=step(.7,vD.z);float vb=clamp(vD.y+(r1.x-.5)*.35,0.,1.);vec3 alto=mix(vec3(.105,.014,.011),vec3(.42,.095,.022),smoothstep(.35,1.,vb));vec3 baixo=mix(vec3(.30,.155,.085),vec3(.44,.165,.050),smoothstep(.3,1.,vb));alb=mix(baixo,alto,gl_FrontFacing==(vNR.y>0.)?1.:0.)*(.55+1.1*dot(cor2(m),vec3(2.2,1.6,1.2)))*(.7+.6*r1.x);alb=mix(alb,mix(vec3(.13,.014,.010),vec3(.40,.10,.03),vb*vb)*(.6+.8*r2.x),leq);float beira=smoothstep(lim-.13,lim,furo);alb=mix(alb,vec3(.025,.012,.010),beira*.85);alb=mix(alb,vec3(.085,.066,.048),smoothstep(.52,.72,r1.y+.2*r2.x)*.5);if(uNegro>.5){float lz=dot(alb,vec3(.4,.4,.2));alb=mix(vec3(lz)*vec3(.34,.33,.36),alb*vec3(1.5,.95,.5),smoothstep(.62,1.,vb)*.9);}rug=n.z*.9+.08;oc=.85;
+      float esp=clamp(n.w*.75+.22+.35*smoothstep(.12,.0,min(vD.x,1.-vD.x))+.25*(1.-vD.y),0.,1.4);float leq=step(.7,vD.z);float vb=clamp(vD.y+(r1.x-.5)*.35,0.,1.);vec3 alto=mix(vec3(.105,.014,.011),vec3(.42,.095,.022),smoothstep(.35,1.,vb));vec3 baixo=mix(vec3(.30,.155,.085),vec3(.44,.165,.050),smoothstep(.3,1.,vb));alb=mix(baixo,alto,gl_FrontFacing==(vNR.y>0.)?1.:0.)*(.55+1.1*dot(cor2(m),vec3(2.2,1.6,1.2)))*(.7+.6*r1.x);alb=mix(alb,mix(vec3(.13,.014,.010),vec3(.40,.10,.03),vb*vb)*(.6+.8*r2.x),leq);float beira=smoothstep(lim-.13,lim,furo);alb=mix(alb,vec3(.025,.012,.010),beira*.85);alb=mix(alb,vec3(.085,.066,.048),smoothstep(.52,.72,r1.y+.2*r2.x)*.5);if(uNegro>.5){float lz=dot(alb,vec3(.4,.4,.2));alb=mix(vec3(lz)*vec3(.34,.33,.36),mix(alb*vec3(1.5,.95,.5),vec3(.62,.19,.035)*(.55+.9*r2.x),.6),smoothstep(.50,.98,vb+(r2.x-.5)*.25)*.95);}rug=n.z*.9+.08;oc=.85;
       vec3 dn=vec3(n.x*2.-1.,0.,n.y*2.-1.);nw=normalize(nw+dn*.45);
       // espalhamento sob a pele: absorção de Beer por espessura; o vermelho atravessa mais
-      vec3 tr=exp(-esp*vec3(.95,3.9,6.2))*(1.-beira*.8);float atras=max(0.,dot(-nw,uSolDir));float frente=pow(max(0.,dot(-Vw,uSolDir)),4.);tr*=mix(vec3(1.),vec3(.42,.36,.30),uNegro*(1.-smoothstep(.55,1.,vb)));emi=uSolCor*tr*(atras*.34+atras*frente*.95)*(.75+.5*r2.x);
-      vec3 dl=uLuz.xyz-vPW;float d2=dot(dl,dl);emi+=vec3(1.,.38,.10)*uLuz.w/(10.+d2)*tr*max(0.,dot(-nw,normalize(dl)))*.32;emi+=uCeuCor*tr*max(0.,nw.y*-1.*.5+.5)*.35;molha(alb,rug,nw,.4);`,
+      vec3 tr=exp(-esp*vec3(.95,3.9,6.2))*(1.-beira*.8);float atras=max(0.,dot(-nw,uSolDir));float frente=pow(max(0.,dot(-Vw,uSolDir)),4.);tr*=mix(vec3(1.),vec3(.42,.36,.30),uNegro*(1.-smoothstep(.45,.95,vb)));emi=uSolCor*tr*(atras*.34+atras*frente*.95)*(.75+.5*r2.x);
+      vec3 dl=uLuz.xyz-vPW;float d2=dot(dl,dl);emi+=vec3(1.,.38,.10)*uLuz.w/(10.+d2)*tr*max(0.,dot(-nw,normalize(dl)))*.32;emi+=uCeuCor*tr*max(0.,nw.y*-1.*.5+.5)*.35;molha(alb,rug,nw,.4);if(uNegro>.5){float bo=1.-abs(dot(nw,Vw));emi+=mix(uNevoaCor,uCeuCor,.5)*(.010+.14*bo*bo+uNoite*(.07+.45*bo*bo))*(1.-beira);emi+=vec3(1.,.24,.03)*uFogoG*smoothstep(.70,1.05,vb+(r2.x-.5)*.3)*(.03+.20*uNoite);}`,
   });
   D.membrana.material.userData.uni.uAsaB = { value: new THREE.Vector4() };
   // olhos

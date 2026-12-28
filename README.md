@@ -1,6 +1,6 @@
 # Vale de Cinzas
 
-Jogo 3D de guerra medieval em terceira pessoa, no navegador. Você monta um dragão vermelho, voa por um vale tomado pela névoa, queima as máquinas de cerco, duela no ar com um dragão negro, derruba a muralha do castelo bloco por bloco, pousa e luta a pé com a espada enquanto o dragão morde e varre com a cauda.
+Jogo 3D de guerra medieval em terceira pessoa, no navegador. Você monta um dragão negro, voa por um vale tomado pela névoa, queima as máquinas de cerco, duela no ar com um dragão vermelho, derruba a muralha do castelo bloco por bloco, pousa e luta a pé com a espada enquanto o dragão morde e varre com a cauda.
 
 Tudo é código: não há modelos, texturas nem sons baixados. O dragão e os soldados são esculpidos por campos de distância (`ferramentas/`), as texturas nascem na placa de vídeo ao abrir a página e o som é sintetizado. A única dependência externa é o three.js 0.180, carregado da internet.
 
@@ -17,7 +17,7 @@ Requisitos: navegador com WebGL 2 e aceleração de hardware. Com placa de víde
 ### Objetivos
 
 1. Destruir as seis catapultas.
-2. Vencer o dragão negro, que desce das montanhas quando metade das catapultas cai, quando a muralha começa a ceder ou depois de quatro minutos.
+2. Vencer o dragão vermelho, que desce das montanhas quando metade das catapultas cai, quando a muralha começa a ceder ou depois de quatro minutos.
 3. Romper a muralha ou o portal do castelo.
 4. Derrotar o senhor do castelo, que espera no pátio.
 
@@ -48,7 +48,7 @@ A dificuldade (**Escudeiro**, **Cavaleiro**, **Lenda**) muda o dano que você e 
 | | Espaço | rolar |
 | | Q / E / R | ordenar ao dragão: morder, cauda, fogo |
 | | F | montar, ou chamar o dragão se estiver longe |
-| Sempre | T ou Tab | travar a mira no dragão negro, no senhor, em catapulta ou balista |
+| Sempre | T ou Tab | travar a mira no dragão vermelho, no senhor, em catapulta ou balista |
 | | Esc / M / H | pausa / som / ajuda |
 
 No celular, o dedo esquerdo guia, o dedo direito mira e os botões mudam conforme a situação.
@@ -69,7 +69,7 @@ O voo troca altura por velocidade, sem velocidade fixa. O código está em `pass
 
 ## Duelo no ar
 
-O comportamento do dragão negro está em `js/rival.js`.
+O comportamento do dragão vermelho está em `js/rival.js`.
 
 - **Ronda e ataque.** Ele circula, avança cuspindo fogo e volta de frente quando a curva não fecha. Também vira o pescoço e sopra de lado.
 - **Freada.** Perseguido de perto, abre as asas contra o vento para você passar à frente dele.
@@ -119,7 +119,7 @@ Na qualidade **Baixa**, a oclusão de ambiente e a profundidade de campo ficam d
 | `index.html`, `estilo.css` | página, menu e interface |
 | `js/jogo.js` | regras, voo, combate, câmeras e objetivos |
 | `js/dragao.js`, `js/humano.js` | corpo, poses e materiais do dragão e das pessoas |
-| `js/rival.js` | dragão negro e duelo no ar |
+| `js/rival.js` | dragão vermelho e duelo no ar |
 | `js/exercito.js`, `js/cerco.js` | soldados, catapultas e balistas |
 | `js/castelo.js`, `js/fisica.js` | muralha destrutível e destroços |
 | `js/natureza.js`, `js/terreno.js`, `js/ceu.js` | fogo, árvores, grama, solo e clima |

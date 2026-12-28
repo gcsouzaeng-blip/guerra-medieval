@@ -86,7 +86,7 @@ body:not([data-modo=voo]) #voo{display:none}
 .marca.dir b{left:auto;right:14px}
 .marca.fora b{display:none}
 .marca.alvo i{border-color:var(--brasa)}
-.marca.negro i{border-color:#fff;background:#17130f}
+.marca.rival i{border-color:#fff;background:var(--sangue)}
 .marca.meu i{border-color:var(--sangue);background:var(--sangue)}
 .marca.perigo i{border-color:#f3c14b;background:#f3c14b;animation:pisca .2s infinite alternate}
 .marca.perigo b{color:#f3c14b;display:block}
