@@ -10,7 +10,7 @@ J.criaFisica = function (cena) {
     const m = new THREE.InstancedMesh(g, null, n); m.frustumCulled = false; m.count = 0; const pedra = k.startsWith('pedra');
     if (pedra) J.usa(m, { nome: 'dPedra', uni: tx, vsPars: 'attribute vec2 aS;attribute vec4 aDados;varying float vS;varying vec4 vD;', vsNormal: 'vS=aS.x;vD=aDados;', fsPars: 'uniform sampler2D tP,tPN,tE,tEN;varying float vS;varying vec4 vD;', fs: PEDRA_FS + 'molha(alb,rug,nw,.8);' });
     else J.usa(m, { nome: 'dSolto', uni: uTexHumano(), vsPars: 'attribute vec2 aS;flat out float vM;out vec2 vAD;out vec2 vEsc;attribute vec4 aDados;flat out vec2 vQ;', vsNormal: 'vM=floor(aDados.x*12.75+.5);vAD=aDados.yz;vEsc=aDados.zw;vQ=aS;', fsPars: HUMANO_PARS + 'flat in vec2 vQ;', fs: 'float brasao=step(1.,vQ.x),pinta=0.,semc=fract(vQ.x)*9.,ferrugem=.95,sangue=.5,queima=vQ.y;vec3 pano=mix(' + CL_GLSL(0) + ',' + CL_GLSL(1) + ',brasao);vec3 pr0=vPR;' + HUMANO_FS.replace(/smoothstep\(\.95,\.1,vPR\.y\+\(ru\.x-\.5\)\*1\.1\)/, 'smoothstep(.35,.7,ru.x+.2)') });
-    m.customDepthMaterial = undefined; cena.add(m); F.tipos[k] = { m, n, s, lista: [], prox: 0, forma: TIPOS_D[k][1], raio: TIPOS_D[k][2] };
+    m.customDepthMaterial = undefined; m.userData.semReflexo = 1; cena.add(m); F.tipos[k] = { m, n, s, lista: [], prox: 0, forma: TIPOS_D[k][1], raio: TIPOS_D[k][2] };
   }
   const M = new THREE.Matrix4(), q1 = _q(), ax = _v(), nn = _v();
   F.solta = (k, x, y, z, vx, vy, vz, sx = 1, sy = 1, sz = 1, q = null, queima = 0, lado = 0) => {

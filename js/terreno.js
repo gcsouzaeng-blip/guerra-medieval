@@ -3,6 +3,11 @@
 const MUNDO = 2400, NG = 1024, ARENA = 640, ARZ = -20, NEUTRO = 128 / 255;
 const CASTELO = { x: 0, z: -205, a: 52, b: 44, h: 9 }, MIRANTE = { x: -26, z: 262, h: 19 };
 const rioZ = x => -92 + 15 * Math.sin(x * .011) + 5 * Math.sin(x * .031 + 1), NIVEL = -.9;
+// fiorde: o rio deságua numa baía a leste do campo e segue por um canal entre as montanhas até a borda do mundo
+const BAIA = { x: 372, z: -78, r: 135 }, XGELO = 206, fiordeZ = x => BAIA.z + 70 * Math.sin((x - 500) * .0046) * suave(500, 680, x), fiordeL = x => 84 + 16 * Math.sin(x * .0071);
+const fiorde = (x, z, n) => Math.max(suave(BAIA.r + 26, BAIA.r - 12, Math.hypot((x - BAIA.x) / 1.2, z - BAIA.z) + n * 16), x > BAIA.x ? suave(fiordeL(x) + 24, fiordeL(x) - 10, Math.abs(z - fiordeZ(x)) + n * 12) : 0);
+// área de voo: o vale e a baía; fora das duas a tempestade empurra de volta. Devolve o centro para onde voltar, ou null
+const CEUS = [[0, -10, 455], [470, -72, 330]], foraDoCeu = (x, z) => { let m = null, dm = 1e9; for (const c of CEUS) { const d = Math.hypot(x - c[0], z - c[1]) - c[2]; if (d < 0) return null; if (d < dm) { dm = d; m = c; } } return m; };
 const T = J.terreno = {
   gera() {
     const H = this.H = new Float32Array(NG * NG), S = this.S = new Uint8Array(NG * NG * 4), N = new Uint16Array(NG * NG * 4), px = MUNDO / NG, hf = THREE.DataUtils.toHalfFloat;
@@ -13,6 +18,7 @@ const T = J.terreno = {
       const dm = Math.hypot(x - MIRANTE.x, (z - MIRANTE.z) * .8), mi = suave(74, 9, dm); h = mistura(h, MIRANTE.h + fbm2(x * .06, z * .06, 3) * 1.5, mi * mi * .98) + mi * (1 - mi) * crista2(x * .03, z * .03, 5) * 26 * suave(10, 34, dm);
       const rz = rioZ(x), dr = Math.abs(z - rz), lr = 12 + 3 * ruido2(x * .02, 7); h = mistura(h, NIVEL - 3.2, suave(lr + 13, lr - 3, dr) * (1 - suave(420, 620, Math.abs(x))));
       const dc = Math.max(Math.abs(x - CASTELO.x) - CASTELO.a, Math.abs(z - CASTELO.z) - CASTELO.b); h = mistura(h, CASTELO.h + ruido2(x * .08, z * .08) * .25, suave(34, 3, dc));
+      { const nf = ruido2(x * .017 + 4, z * .017) * .5, fj = fiorde(x, z, nf); if (x > BAIA.x - 60) { const lg = fiordeL(x), dz = Math.abs(z - fiordeZ(x)), u = suave(lg + 330, lg + 10, dz) * suave(BAIA.x - 60, BAIA.x + 120, x); h = mistura(h, Math.min(h, 5 + (dz - lg) * .55 * (.75 + nf)), u * .86); } if (fj > 0) h = mistura(h, NIVEL - 8.5 - 5 * nf, fj * fj * (3 - 2 * fj)); }
       const rampa = suave(9, 4, Math.abs(x)) * suave(-112, -118, z) * suave(-168, -160, z); if (rampa > 0) h = mistura(h, mistura(1.2, CASTELO.h, suave(-116, -160, z)), rampa);
       H[i] = h;
     }
@@ -21,8 +27,8 @@ const T = J.terreno = {
       N[i * 4] = hf(nx * l); N[i * 4 + 1] = hf(ny); N[i * 4 + 2] = hf(nz * l); N[i * 4 + 3] = hf(1);
       const x = (k + .5) * px - MUNDO / 2, z = (j + .5) * px - MUNDO / 2, h = H[i], n1 = fbm2(x * .013 + 9, z * .013, 4), n2 = fbm2(x * .03 + 2, z * .03 + 8, 4);
       const rocha = prende(suave(.86, .68, ny)), campo = suave(150, 60, Math.hypot(x, (z - 40) * .8)), estrada = suave(9, 3, Math.abs(x - 14 * Math.sin(z * .015)) + n2 * 5) * suave(280, 200, z) * (z > -170 ? 1 : 0), margem = suave(28, 12, Math.abs(z - rioZ(x)));
-      const patio = suave(6, -4, Math.max(Math.abs(x) - CASTELO.a, Math.abs(z - CASTELO.z) - CASTELO.b)), lama = prende(Math.max(campo * suave(-.12, .22, n1 + .06), estrada, margem * .7, patio)), neve = prende(suave(95, 190, h + n1 * 70) * suave(.55, .8, ny) + suave(.16, .36, n2 + n1 * .5 + (z < -60 ? .12 : -.06)) * .9 * suave(.8, .92, ny) * (1 - lama * .8));
-      S[i * 4] = prende((1 - lama) * (1 - rocha) * (1 - neve) * (.72 + n2)) * 255; S[i * 4 + 1] = neve * 255; S[i * 4 + 2] = lama * 255; S[i * 4 + 3] = rocha * 255;
+      const patio = suave(6, -4, Math.max(Math.abs(x) - CASTELO.a, Math.abs(z - CASTELO.z) - CASTELO.b)), lama = prende(Math.max(campo * suave(-.12, .22, n1 + .06), estrada, margem * .7, patio)), praia = suave(NIVEL + 3.4, NIVEL + .5, h) * (x > XGELO - 30 ? 1 : 0), neve = (1 - praia) * prende(suave(95, 190, h + n1 * 70) * suave(.55, .8, ny) + suave(.16, .36, n2 + n1 * .5 + (z < -60 ? .12 : -.06)) * .9 * suave(.8, .92, ny) * (1 - lama * .8));
+      S[i * 4] = prende((1 - lama) * (1 - rocha) * (1 - neve) * (.72 + n2)) * (1 - praia) * 255; S[i * 4 + 1] = neve * 255; S[i * 4 + 2] = Math.max(lama, praia * .9) * 255; S[i * 4 + 3] = rocha * 255;
     }
     const tx = (d, f, t, filt) => { const q = new THREE.DataTexture(d, NG, NG, f, t); q.magFilter = q.minFilter = filt; q.needsUpdate = true; return q; };
     U.uAltura.value = tx(H, THREE.RedFormat, THREE.FloatType, THREE.NearestFilter); U.uAltN.value = tx(N, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter); U.uSolo.value = tx(S, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter);
@@ -32,7 +38,9 @@ const T = J.terreno = {
     return (H[a] * (1 - fx) + H[a + 1] * fx) * (1 - fz) + (H[a + NG] * (1 - fx) + H[a + NG + 1] * fx) * fz;
   },
   // altura pisável: gelo, ponte e entulho contam
-  chao(x, z) { let h = this.alt(x, z); if (h < NIVEL + .1 && Math.abs(z - rioZ(x)) < 26 && !J.fogo.derretido(x, z)) h = Math.max(h, NIVEL + .08); if (J.castelo) h = Math.max(h, J.castelo.piso(x, z)); return h; },
+  // água aberta do fiorde: sem gelo, ninguém anda
+  mar(x, z) { return x > XGELO && this.alt(x, z) < NIVEL - .3; },
+  chao(x, z) { let h = this.alt(x, z); if (h < NIVEL + .1 && (x > XGELO || Math.abs(z - rioZ(x)) < 26 && !J.fogo.derretido(x, z))) h = Math.max(h, NIVEL + (x > XGELO ? -1.3 : .08)); if (J.castelo) h = Math.max(h, J.castelo.piso(x, z)); return h; },
   normal(x, z, o) { const e = 1.2; return o.set(this.alt(x - e, z) - this.alt(x + e, z), 2 * e, this.alt(x, z - e) - this.alt(x, z + e)).normalize(); },
   solo(x, z, c) { const i = prende((x / MUNDO + .5) * NG, 0, NG - 1) | 0, j = prende((z / MUNDO + .5) * NG, 0, NG - 1) | 0; return this.S[(j * NG + i) * 4 + c] / 255; },
 };
@@ -123,7 +131,7 @@ J.iniciaTerreno = function (cena, R) {
   T.segue = c => T.aneis.forEach((a, n) => { const s = a.esp * 2; a.u.uAnel.value.set(Math.round(c.x / s) * s, Math.round(c.z / s) * s, a.esp, n ? .0 : 0); });
 
   // --- rio congelado: gelo que derrete e vira água ---
-  { const p = [], uv = [], id = [], L = 460, n = 230; for (let i = 0; i <= n; i++) { const x = -L + 2 * L * i / n, z = rioZ(x); for (let j = 0; j <= 10; j++) { p.push(x, NIVEL, z + (j / 5 - 1) * 26); uv.push(0, 0); if (i < n && j < 10) { const a = i * 11 + j; id.push(a, a + 1, a + 11, a + 1, a + 12, a + 11); } } }
+  { const p = [], uv = [], id = [], L = 460, n = 168; for (let i = 0; i <= n; i++) { const x = -L + (L + XGELO + 8) * i / n, z = rioZ(x); for (let j = 0; j <= 10; j++) { p.push(x, NIVEL, z + (j / 5 - 1) * 26); uv.push(0, 0); if (i < n && j < 10) { const a = i * 11 + j; id.push(a, a + 1, a + 11, a + 1, a + 12, a + 11); } } }
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); gg.setIndex(id); gg.computeBoundingSphere();
     const m = new THREE.Mesh(gg); J.usa(m, { nome: 'gelo', sombra: false, uni: { tG: { value: X.gelo }, tGN: { value: X.geloN } }, fsPars: 'uniform sampler2D uMarca,tG,tGN;', fs: /* glsl */`
       vec2 p=vPW.xz;vec2 um=(p-vec2(0.,${ARZ}.))/${ARENA}.+.5;vec4 mk=texture2D(uMarca,um);vec4 c=mix(texture2D(tG,p*.045),texture2D(tG,p.yx*.013),.35),n=texture2D(tGN,p*.045);vec4 r1=texture2D(uRuido,p*.03),r3=texture2D(uRuido,p*.12);

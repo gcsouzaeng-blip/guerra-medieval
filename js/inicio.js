@@ -11,8 +11,8 @@
   try {
     diz('Moldando pedra, couro e escama', .05); await espera(); J.iniciaUniformes(); const fs = J.criaTexturas(R); for (let i = 0; i < fs.length; i++) { fs[i](); diz('Moldando pedra, couro e escama', .05 + .3 * i / fs.length); await espera(); } U.uRuido.value = J.tex.ruido; U.uRuido3.value = J.tex.ruido3;
     diz('Erguendo as montanhas', .4); await espera(); J.fogo = { derretido: () => false, acende() {} }; T.gera(); const cena = J.cena = new THREE.Scene(), cenaP = new THREE.Scene(); J.cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .12, 2600); J.cam.position.set(0, 60, 300); J.cam.updateMatrixWorld();
-    J.ceu.inicia(cena, R); J.iniciaTerreno(cena, R); J.criaPos(R, cena, J.cam); J.criaParticulas(cenaP); diz('Assentando a muralha, bloco por bloco', .55); await espera(); J.criaFisica(cena); J.criaCastelo(cena); J.criaNatureza(cena);
-    diz('Acordando o dragão', .7); await espera(); J.criaDragao(cena); diz('Formando as fileiras', .85); await espera(); J.criaCerco(cena); J.criaRival(cena); J.criaExercito(cena); J.iniciaEntrada(tela); J.iniciaHud(); J.criaJogo(R, cena, cenaP); J.jogo.monta();
+    J.ceu.inicia(cena, R); J.iniciaTerreno(cena, R); J.criaAgua(cena, R); J.criaPos(R, cena, J.cam); J.criaParticulas(cenaP); diz('Assentando a muralha, bloco por bloco', .55); await espera(); J.criaFisica(cena); J.criaCastelo(cena); J.criaNatureza(cena);
+    diz('Acordando o dragão', .7); await espera(); J.criaDragao(cena); diz('Formando as fileiras', .85); await espera(); J.criaCerco(cena); J.criaNavios(cena); J.criaRival(cena); J.criaExercito(cena); J.iniciaEntrada(tela); J.iniciaHud(); J.criaJogo(R, cena, cenaP); J.jogo.monta(); J.agua.prepara();
   } catch (e) { console.error(e); return falha('O jogo não conseguiu montar o cenário neste aparelho. Tente a qualidade baixa: abra a página com ?q=baixa no fim do endereço.'); }
 
   // ---------- resolução dinâmica ----------
