@@ -12,7 +12,9 @@ const HUMANO_FS = /* glsl */`
   else if(m==4){alb=vec3(.31,.19,.135)*(.75+.5*ru.x);rug=.55;}
   else if(m==5){alb=vec3(.004);rug=1.;}
   else if(m==6){vec4 q=texture2D(tMad,vPR.zy*vec2(.6,3.));alb=cor2(q)*1.1;rug=.8;}
-  else{vec2 q=vEsc*2.-1.;vec4 md=texture2D(tMad,vEsc*vec2(1.,.8)+s1);float fx=step(abs(q.x),.16)+step(abs(q.y-.12),.15);float un=step(1.,fx);vec3 cp=mix(pano*1.15,vec3(.30,.275,.22),un);float des=smoothstep(.52,.66,ru.y+.3*r2.x);alb=mix(cp,cor2(md)*1.2,des);rug=.74;dn=vec3(0.);}
+  else{vec2 q=vEsc*2.-1.;vec4 md=texture2D(tMad,vEsc*vec2(1.,.8)+s1);float cruz=step(1.,step(abs(q.x),.17)+step(abs(q.y-.12),.16)),banda=step(abs(q.x+q.y*.8),.24);float un=brasao>.5?cruz:banda;vec3 cp=mix(pano*1.3,brasao>.5?vec3(.46,.43,.36):vec3(.016,.014,.013),un);float des=smoothstep(.62,.76,ru.y+.3*r2.x);alb=mix(cp,cor2(md)*1.2,des);rug=.74;dn=vec3(0.);}
+  // tinta do exército: listra no elmo e ombreiras, para reconhecer de cima e de costas
+  if(m<=2&&pinta>0.){float ax=abs(vPR.x);float ti=max(smoothstep(.062,.050,ax)*smoothstep(1.56,1.60,vPR.y),smoothstep(1.26,1.31,vPR.y)*smoothstep(1.56,1.50,vPR.y)*smoothstep(.13,.16,ax));ti*=pinta*smoothstep(.95,.55,fer+ru.y*.35);alb=mix(alb,pano*1.25,ti);met*=1.-ti;rug=mix(rug,.62,ti);}
   // lama nas pernas, sangue seco, cavidades encardidas
   float la=smoothstep(.95,.1,vPR.y+(ru.x-.5)*1.1);vec3 lam=vec3(.072,.054,.038);alb=mix(alb,lam,la*.85);met*=1.-la*.85;rug=mix(rug,.9,la*.8);
   float sg=smoothstep(.60,.80,ru.y+r2.z*.30+sangue*.30-.13);alb=mix(alb,vec3(.070,.008,.006),sg*.85);met*=1.-sg*.8;rug=mix(rug,.42,sg);alb*=mix(.35,1.,vAD.x);
@@ -22,7 +24,7 @@ const uTexHumano = () => ({ tMe: { value: J.tex.metal }, tMeN: { value: J.tex.me
 J.Humano = class {
   constructor(cena, o) {
     this.esq = esqueleto(OSSOS.humano); this.g = new THREE.Group(); this.g.add(this.esq.raiz); this.u = { uPano: { value: new THREE.Color(...o.pano) }, uFer: { value: o.ferrugem }, uSan: { value: .2 }, uQue: { value: 0 }, ...uTexHumano() };
-    const geo = geometria('cavaleiro'), vs = 'flat out float vM;out vec2 vAD;out vec2 vEsc;attribute vec4 aDados;', def = { nome: 'humano', preen: .9, uni: this.u, vsPars: vs, vsNormal: 'vM=floor(aDados.x*12.75+.5);vAD=aDados.yz;vEsc=aDados.zw;', fsPars: HUMANO_PARS + 'uniform vec3 uPano;uniform float uFer,uSan,uQue;', fs: `float semc=${o.sem.toFixed(1)},ferrugem=uFer,sangue=uSan,queima=uQue;vec3 pano=uPano;` + HUMANO_FS, sombra: true };
+    const geo = geometria('cavaleiro'), vs = 'flat out float vM;out vec2 vAD;out vec2 vEsc;attribute vec4 aDados;', def = { nome: 'humano', preen: .9, uni: this.u, vsPars: vs, vsNormal: 'vM=floor(aDados.x*12.75+.5);vAD=aDados.yz;vEsc=aDados.zw;', fsPars: HUMANO_PARS + 'uniform vec3 uPano;uniform float uFer,uSan,uQue;', fs: `float semc=${o.sem.toFixed(1)},ferrugem=uFer,sangue=uSan,queima=uQue;vec3 pano=uPano;float brasao=${(o.brasao ?? 1).toFixed(1)},pinta=0.;` + HUMANO_FS, sombra: true };
     const m = this.malha = new THREE.SkinnedMesh(geo); J.usa(m, { ...def, nome: 'humano' + o.sem, vs: '' }); m.customDepthMaterial = undefined; m.frustumCulled = false; this.g.add(m); m.bind(this.esq.esq, new THREE.Matrix4());
     const h = OSSOS.humano[6].p, e = this.espada = new THREE.Mesh(geometria('espada')); J.usa(e, { ...def, nome: 'espada' + o.sem, vs: '' }); e.customDepthMaterial = undefined; e.position.set(-h[0], -h[1], -h[2]); this.maoEsp = new THREE.Group(); this.maoEsp.add(e); this.esq.por.anteD.add(this.maoEsp);
     this.g.scale.setScalar(o.escala || 1); cena.add(this.g); this.alvo = {}; for (const b of this.esq.lista) this.alvo[b.name] = new THREE.Quaternion(); this.yQ = 0;
@@ -52,7 +54,7 @@ J.Capa = class {
     const X = this.X = 9, Y = this.Y = 14, n = X * Y; this.p = new Float32Array(n * 3); this.a = new Float32Array(n * 3); this.comp = o.comp || 1.45; const uv = [], id = [];
     for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { uv.push(i / (X - 1), j / (Y - 1)); if (i < X - 1 && j < Y - 1) { const a = j * X + i; id.push(a, a + X, a + 1, a + 1, a + X, a + X + 1); } }
     const g = this.geo = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aU', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(id);
-    const cor = o.cor || [.105, .018, .014], rec = 'float bx=texture2D(uRuido,vec2(vUc.x*.55,vUc.y*.16)).x;if(vUc.y>.80+.42*(bx-.42)||(vUc.y>.45&&texture2D(uRuido,vUc*vec2(.7,1.1)+.4).y>.80))discard;';
+    const cor = o.cor || COR_LADO[1].map(v => v * .38 + .006), rec = 'float bx=texture2D(uRuido,vec2(vUc.x*.55,vUc.y*.16)).x;if(vUc.y>.80+.42*(bx-.42)||(vUc.y>.45&&texture2D(uRuido,vUc*vec2(.7,1.1)+.4).y>.80))discard;';
     const m = this.malha = new THREE.Mesh(g); J.usa(m, { nome: 'capa' + cor[0], side: THREE.DoubleSide, vsPars: 'attribute vec2 aU;varying vec2 vUc;', vsNormal: 'vUc=aU;', fsPars: 'varying vec2 vUc;', fsRecorte: rec, fs: rec + /* glsl */`vec4 r=texture2D(uRuido,vUc*1.3),q=texture2D(uRuido,vUc*6.);float tr=sin(vUc.x*620.)*sin(vUc.y*980.);alb=vec3(${cor})*(.45+1.1*r.x)*(1.+.14*tr);alb=mix(alb,vec3(.062,.046,.032),smoothstep(.45,1.,vUc.y+(r.y-.5)*.9)*.85);alb=mix(alb,vec3(.012,.010,.009),smoothstep(.62,.8,bx+vUc.y*.35-.05)*.8);rug=.94;float bl=max(0.,dot(-nw,uSolDir));emi=uSolCor*alb*bl*.22;nw=normalize(nw+(q.xyz-.5)*.35);molha(alb,rug,nw,.95);` });
     m.frustumCulled = false; cena.add(m); this.novo = true;
   }

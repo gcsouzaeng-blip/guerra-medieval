@@ -63,7 +63,7 @@ J.criaDragao = function (cena, rival = false) {
   if (!rival) { const s = D.sela = new THREE.Mesh(new THREE.TorusGeometry(.40, .13, 10, 22)); s.scale.set(1, .5, 1.45); s.rotation.x = 1.45; J.usa(s, { nome: 'sela', fs: 'vec4 r=texture2D(uRuido,vPR.xy*1.1);alb=vec3(.075,.043,.026)*(.5+r.x);rug=.6;nw=normalize(nw+(r.xyz-.5)*.3);molha(alb,rug,nw,.6);' }); const c = OSSOS.dragao[2].p; s.position.set(0, 5.17 - c[1], 1.98 - c[2]); B.peito.add(s); }
 
   // ---------- cavaleiro, capa e rédeas ----------
-  const K = rival ? null : J.cav = new J.Humano(cena, { pano: [.09, .016, .013], ferrugem: .5, sem: 1, escala: 1.12 }); if (K) { K.vida = 100; K.capa = new J.Capa(cena); K.montado = true; }
+  const K = rival ? null : J.cav = new J.Humano(cena, { pano: COR_LADO[1].map(v => v * .34 + .006), ferrugem: .5, sem: 1, escala: 1.12 }); if (K) { K.vida = 100; K.capa = new J.Capa(cena); K.montado = true; }
   D.selaP = new THREE.Object3D(); { const c = OSSOS.dragao[2].p; D.selaP.position.set(0, 5.22 - c[1], 1.86 - c[2]); B.peito.add(D.selaP); }
   D.boco = [1, -1].map(s => { const o = new THREE.Object3D(); o.position.set(s * .33, -.32, 1.0); B.cabeca.add(o); return o; }); D.fuc = new THREE.Object3D(); { const c = OSSOS.dragao[9].p, f = OSSOS.focinho; D.fuc.position.set(f[0] - c[0], f[1] - c[1], f[2] - c[2]); B.cabeca.add(D.fuc); }
   if (!rival) { const NS = 26, LD = 5, n = 2 * (NS + 1) * LD, pos = new Float32Array(n * 3), t = new Float32Array(n), id = []; for (let r = 0; r < 2; r++) for (let i = 0; i <= NS; i++) for (let k = 0; k < LD; k++) { const a = (r * (NS + 1) + i) * LD + k; t[a] = i / NS; if (i < NS) { const b = (r * (NS + 1) + i) * LD + (k + 1) % LD; id.push(a, b, a + LD, b, b + LD, a + LD); } }

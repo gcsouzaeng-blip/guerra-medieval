@@ -1,4 +1,4 @@
-:root{--osso:#e4dccb;--osso2:#a99f8c;--ferro:#14130f;--trilho:rgba(12,11,9,.62);--sangue:#9e2b1f;--brasa:#dc7a2b;--aco:#8d9a9f;--linha:rgba(228,220,203,.22);
+:root{--osso:#e4dccb;--osso2:#a99f8c;--ferro:#14130f;--trilho:rgba(12,11,9,.62);--sangue:#9e2b1f;--azul:#3f7bea;--rubro:#e0402c;--brasa:#dc7a2b;--aco:#8d9a9f;--linha:rgba(228,220,203,.22);
   --t1:env(safe-area-inset-top,0px);--b1:env(safe-area-inset-bottom,0px);--l1:env(safe-area-inset-left,0px);--r1:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:#0d0c0a;color:var(--osso);font:400 18px/1.4 Grenze,"Palatino Linotype",Georgia,serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -44,13 +44,17 @@ body:not(.carregando):not(.menu):not(.fim):not(.pausa) #hud{display:block}
 #mira::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--osso)}
 #mira.bate{border-color:var(--brasa);transform:rotate(45deg) scale(1)}
 #mira.fixo{border-width:2px;border-color:var(--sangue)}
+#mira.aliado{border:2px solid var(--azul);border-radius:50%}
+#mira.inimigo{border-color:var(--rubro);border-width:2px}
 #mira{transition:transform .08s}
 #objetivos{position:absolute;left:calc(26px + var(--l1));top:calc(20px + var(--t1));list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:1.05rem}
 #objetivos li{display:flex;gap:10px;align-items:center}
 #objetivos i{width:9px;height:9px;border:1.5px solid var(--osso);box-shadow:0 0 3px rgba(0,0,0,.8);background:rgba(12,11,9,.35);transform:rotate(45deg);flex:none}
 #objetivos .feito{color:var(--osso2)}
 #objetivos .feito i{background:var(--sangue);border-color:var(--sangue)}
-#objetivos .moral{margin-top:7px;font-size:.95rem;color:#cfc5b1;gap:9px}
+#objetivos .ali{margin-top:7px}
+#objetivos .moral b{min-width:5.6em}
+#objetivos .moral{font-size:.95rem;color:#cfc5b1;gap:9px}
 #objetivos b{font-weight:400}
 #objetivos em{font-style:normal}
 #objetivos .moral>*{white-space:nowrap;flex:none}
@@ -87,7 +91,16 @@ body:not([data-modo=voo]) #voo{display:none}
 .marca.fora b{display:none}
 .marca.alvo i{border-color:var(--brasa)}
 .marca.rival i{border-color:#fff;background:var(--sangue)}
-.marca.meu i{border-color:var(--sangue);background:var(--sangue)}
+.marca.meu i{border-color:var(--azul);background:var(--azul)}
+.marca.tropa{z-index:-1}
+.marca.tropa i{left:-5px;top:-5px;width:10px;height:10px}
+.marca.aliada i,#objetivos .ali i{border-radius:50%;border-color:#dfe9ff;background:var(--azul);transform:none}
+.marca.inimiga i,#objetivos .ini i{border:0;background:var(--rubro);box-shadow:none;transform:none;clip-path:polygon(0 0,100% 0,50% 100%)}
+.marca.inimiga i{width:13px;height:11px;left:-6px;filter:drop-shadow(0 0 1px #000)}
+#objetivos .ini i{width:12px;height:10px}
+#objetivos .ali .trilho>div{background:var(--azul)}
+#objetivos .ini .trilho>div{background:var(--rubro)}
+#objetivos .ini small{font-size:.88em;color:var(--osso2)}
 .marca.perigo i{border-color:#f3c14b;background:#f3c14b;animation:pisca .2s infinite alternate}
 .marca.perigo b{color:#f3c14b;display:block}
 
@@ -103,7 +116,7 @@ body.toque:not(.menu):not(.carregando):not(.pausa):not(.fim) #toque{display:bloc
 #botoes .ap{background:var(--brasa)}
 .toque #ajuda{display:none}
 .toque .soTeclado{display:none}
-.toque #barras{bottom:auto;top:calc(152px + var(--t1));width:190px;gap:4px}
+.toque #barras{bottom:auto;top:calc(174px + var(--t1));width:190px;gap:4px}
 .toque .linha{grid-template-columns:62px 1fr;font-size:.86rem}
 .toque #objetivos{font-size:.9rem;top:calc(12px + var(--t1));left:calc(16px + var(--l1));gap:2px}
 .toque #barras{left:calc(16px + var(--l1))}

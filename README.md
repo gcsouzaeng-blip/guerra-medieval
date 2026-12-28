@@ -23,6 +23,17 @@ Requisitos: navegador com WebGL 2 e aceleração de hardware. Com placa de víde
 
 A dificuldade (**Escudeiro**, **Cavaleiro**, **Lenda**) muda o dano que você e o dragão recebem. O melhor tempo de cada uma fica guardado no navegador.
 
+### Quem é quem
+
+| | Seu exército | Inimigos |
+|---|---|---|
+| Cor | azul | vermelho |
+| Escudo e estandarte | cruz clara | faixa preta na diagonal |
+| Marca sobre o pelotão | círculo azul | triângulo vermelho |
+| Mira ao apontar | vira um círculo azul | fica vermelha |
+
+De perto a cor é de tecido gasto; de longe e à noite ela ganha força, para ler o campo do alto. O fogo do dragão fere os dois lados, então confira a mira antes de soprar.
+
 ### Controles no computador
 
 | Situação | Tecla | Ação |

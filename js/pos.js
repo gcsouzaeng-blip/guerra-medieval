@@ -62,8 +62,8 @@ J.criaPos = function (R, cena, camera) {
   const mFim = pass(/* glsl */`uniform sampler2D tC,tB;uniform float uEx,uDano,uCinza,uChuva;
     vec3 aces(vec3 c){c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c;vec3 a=c*(c+.0245786)-.000090537,b=c*(.983729*c+.4329510)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
     void main(){vec2 q=vU-.5;float r2=dot(q,q);vec2 ab=q*r2*.0045;vec3 c=vec3(texture(tC,vU+ab).r,texture(tC,vU).g,texture(tC,vU-ab).b);c+=texture(tB,vU).rgb*.07;c*=uEx;c*=1.-r2*.78;c=aces(c*1.12);
-      // revelação: dessatura tudo menos os vermelhos quentes, contraste alto, sombra fria
-      float l=dot(c,vec3(.27,.62,.11));float quente=smoothstep(.02,.32,c.r-max(c.g,c.b)*1.02);float sat=mix(.78,1.04,quente);sat=mix(sat,.12,uCinza);c=mix(vec3(l),c,sat);c=pow(c,vec3(1./2.2));vec3 s=c*c*(3.-2.*c);c=mix(c,s,.64);c*=mix(vec3(.90,.99,1.09),vec3(1.035,1.,.955),smoothstep(.08,.62,l));
+      // revelação: dessatura tudo menos os vermelhos quentes e o azul dos aliados, contraste alto, sombra fria
+      float l=dot(c,vec3(.27,.62,.11));float quente=smoothstep(.02,.32,c.r-max(c.g,c.b)*1.02);float azul=smoothstep(.015,.16,c.b-max(c.r*2.2,c.g*1.45));float sat=mix(.78,1.04,max(quente,azul));sat=mix(sat,.12,uCinza);c=mix(vec3(l),c,sat);c=pow(c,vec3(1./2.2));vec3 s=c*c*(3.-2.*c);c=mix(c,s,.64);c*=mix(vec3(.90,.99,1.09),vec3(1.035,1.,.955),smoothstep(.08,.62,l));
       c=mix(c,vec3(.30,.02,.012)*(.4+c),uDano*smoothstep(.10,.62,r2*1.5)*.9);float gr=fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.,vec2(12.9898,78.233)))*43758.5453);c+=(gr-.5)*.030*(1.-l*.6);o=vec4(c,1.);}`, { tC: v(null), tB: v(null), uEx: v(1), uDano: v(0), uCinza: v(0), uChuva: U.uChuva });
 
   let W = 0, HH = 0, A = {};
