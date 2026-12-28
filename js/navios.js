@@ -25,8 +25,8 @@ J.criaNavios = function (cena) {
   const MASTRO = 'uniform mat4 uMastro[4];', VAR = 'attribute vec4 aA;attribute float aB;varying vec4 vA;varying float vB;', FVAR = 'varying vec4 vA;varying float vB;uniform float uQueima,uLado,uSem,uVivo;uniform vec3 uPint,uFaixa;uniform vec2 uFil;';
   const BRASA_GLSL = /* glsl */`vec4 rb=texture2D(uRuido,vPR.xz*.23+vPR.y*.31+uSem),rc=texture2D(uRuido,vPR.xy*.47+vPR.z*.35+uSem);float qb=smoothstep(.04,.6,uQueima*1.25+(rb.x-.5)*.5)*step(.01,uQueima);alb=mix(alb,vec3(.014,.012,.011),qb*.96);rug=mix(rug,.97,qb);met*=1.-qb*.7;emi*=1.-qb;
     float vivo=qb*smoothstep(1.05,.6,uQueima+(rb.y-.5)*.4),fenda=smoothstep(.07,0.,abs(rc.x-.5))+smoothstep(.74,.92,rc.y)*.7;emi+=vec3(1.,.19,.02)*vivo*fenda*(.55+.45*sin(uT*3.1+rc.z*24.))*3.6*uFogoG;`;
-  const SOLIDO = { side: THREE.DoubleSide, uni: { tMd: { value: J.tex.madeira }, tMdN: { value: J.tex.madeiraN } }, vsPars: VAR + MASTRO, vsNormal: 'vA=aA;vB=aB;objectNormal=mat3(uMastro[int(aA.w+.5)])*objectNormal;', vs: 'transformed=(uMastro[int(aA.w+.5)]*vec4(transformed,1.)).xyz;',
-    fsPars: FVAR + 'uniform sampler2D tMd,tMdN;' + J.CAUSTICA_GLSL, fs: /* glsl */`
+  const SOLIDO = { side: THREE.DoubleSide, rim: .5, uni: { tMd: { value: J.tex.madeira }, tMdN: { value: J.tex.madeiraN } }, vsPars: VAR + MASTRO, vsNormal: 'vA=aA;vB=aB;objectNormal=mat3(uMastro[int(aA.w+.5)])*objectNormal;', vs: 'transformed=(uMastro[int(aA.w+.5)]*vec4(transformed,1.)).xyz;',
+    fsPars: FVAR + 'uniform sampler2D tMd,tMdN;' + J.CAUSTICA_GLSL + J.INTERIOR_GLSL, fs: /* glsl */`
       int m=int(vA.z+.5);vec4 r=texture2D(uRuido,vPR.xz*.21+vPR.y*.13+uSem),r2=texture2D(uRuido,vA.xy*.35+uSem*3.);vec3 cor=vec3(.1);
       if(m<3){ // tábuas: casco pintado em fiadas, convés e paredes do castelo de popa
         float fi=m==0?vA.y*32.:vA.x*(m==1?19.7:23.3),idf=floor(fi),ff=fract(fi);float bx=(m==0?vA.x*8.9:vA.y*2.1)+fract(idf*.37),fb=fract(bx);float tom=hs(vec2(idf,floor(bx))+uSem*7.);
@@ -34,8 +34,9 @@ J.criaNavios = function (cena) {
         float fr=smoothstep(0.,.09,ff)*smoothstep(1.,.92,ff)*smoothstep(0.,.012,fb);alb=cor*(.68+.6*tom)*mix(.26,1.,fr);rug=mix(.96,m==1?.9:.8,fr);oc=mix(.5,1.,fr);
         vec3 gd=dFdx(vPW)*dFdx(fi)+dFdy(vPW)*dFdy(fi);float gl=length(gd);if(gl>1e-6)nw=normalize(nw+gd/gl*(smoothstep(.09,0.,ff)-smoothstep(.92,1.,ff))*.45);
         if(m==0){float v=vA.y,esc=texture2D(uRuido,vec2(vA.x*37.,v*.5)+uSem).x;alb*=1.-smoothstep(.55,.8,esc)*smoothstep(.36,.6,v)*.45;alb=mix(alb,vec3(.028,.04,.022),smoothstep(.52,.36,v)*smoothstep(.2,.34,v)*r.x*.9);alb*=1.-.6*step(length(vec2((fb-.03)*6.,ff-.5)),.07);}
-      }else if(m==10){ // janelas do camarote: caixilho, vidro escuro de dia e luz de vela à noite
-        vec2 g=vA.xy*vec2(3.,4.),f=fract(g);float cx=step(.09,f.x)*step(f.x,.91)*step(.09,f.y)*step(f.y,.91);alb=mix(vec3(.05,.035,.02),vec3(.012,.016,.018),cx);rug=mix(.7,.08,cx);emi=vec3(1.,.52,.18)*cx*step(.3,hs(floor(g)+uSem*9.))*uNoite*uVivo*(1.2+.4*sin(uT*7.+g.x*3.))*uFogoG;
+      }else if(m==10){ // janelas do camarote: caixilho e, atrás do vidro, um cômodo que não existe (interior mapping)
+        vec2 g=vA.xy*vec2(3.,4.),f=fract(g);float cx=step(.09,f.x)*step(f.x,.91)*step(.09,f.y)*step(f.y,.91);vec3 nf=normalize(cross(dFdx(vPW),dFdy(vPW)));if(dot(nf,Vw)<0.)nf=-nf;vec3 tg=normalize(vec3(nf.z,0.,-nf.x)+1e-4),dv=-Vw;float sj=uSem*7.+floor(vPR.z*.6)+floor(vPR.y*.9)*3.;vec4 it=interior(fract(vA.xy),vec3(dot(dv,tg),dv.y,-dot(dv,nf)),sj);
+        alb=mix(vec3(.05,.035,.02),vec3(.012,.016,.018),cx);rug=mix(.7,.08,cx);emi=cx*it.rgb*((uCeuCor*.5+uSolCor*.03)*(1.-uNoite)+vec3(1.,.52,.18)*it.a*step(.25,hs(vec2(sj,7.)))*uNoite*uVivo*(3.4+.6*sin(uT*7.+sj*9.))*uFogoG);
       }else if(m==11){alb=vec3(.04,.028,.012);rug=.3;met=.6;emi=vec3(1.,.6,.25)*3.5*uNoite*uVivo*uFogoG;
       }else{vec2 q=vA.xy*vec2(.62,.24);vec4 n=texture2D(tMdN,q);cor=m==3?${lin('#6a5139')}:m==4?${lin('#3d2817')}:m==5?${lin('#241b15')}:m==6?${lin('#a07a3a')}:m==7?${lin('#c79a4a')}:m==8?${lin('#26272a')}:m==9?${lin('#5e1d14')}:m==12?${lin('#c9bda2', .8)}:mix(${CL_GLSL(0)},${CL_GLSL(1)},uLado);
         if(m==7||m==8){met=m==7?.9:.75;rug=(m==7?.36:.5)+.3*r2.x;alb=cor*(.8+.4*r.x);if(m==8)alb=mix(alb,vec3(.10,.045,.02),smoothstep(.5,.8,r2.y)*.6);}

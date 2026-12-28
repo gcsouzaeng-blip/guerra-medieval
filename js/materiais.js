@@ -52,7 +52,7 @@ J.material = function (o) {
         // relevo menor que um pixel vira rugosidade: sem isso o molhado cintila
         vec3 dNx=dFdx(normal),dNy=dFdy(normal);float rq2=clamp(rug,.045,1.);rq2*=rq2;float roughnessFactor=sqrt(sqrt(clamp(rq2*rq2+min(.55*(dot(dNx,dNx)+dot(dNy,dNy)),.30),0.,1.)));`)
       .replace('#include <normal_fragment_maps>', '').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=emi;')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*oe;reflectedLight.directDiffuse*=mix(1.,oc,.45);reflectedLight.directSpecular*=mix(1.,oc,.5);' + (o.preen ? `{float fl=max(0.,dot(nw,Vw));vec3 lp=mix(uNevoaCor,uCeuCor,.35)*${o.preen.toFixed(2)}*(.35+.65*fl)*oc;reflectedLight.indirectDiffuse+=alb*(1.-met)*lp;reflectedLight.indirectSpecular+=alb*met*lp*.8;}` : '') + (o.fsLuz || ''));
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*oe;reflectedLight.directDiffuse*=mix(1.,oc,.45);reflectedLight.directSpecular*=mix(1.,oc,.5);' + (o.preen ? `{float fl=max(0.,dot(nw,Vw));vec3 lp=mix(uNevoaCor,uCeuCor,.35)*${o.preen.toFixed(2)}*(.35+.65*fl)*oc;reflectedLight.indirectDiffuse+=alb*(1.-met)*lp;reflectedLight.indirectSpecular+=alb*met*lp*.8;}` : '') + (o.rim ? `{float rm=pow(1.-max(dot(nw,Vw),0.),3.2),contra=.25+.75*pow(max(dot(-Vw,uSolDir),0.),2.);vec3 lr=(uSolCor*.2*contra+uCeuCor*.55)*${o.rim.toFixed(2)}*rm*oc;reflectedLight.indirectSpecular+=lr*(alb*.7+vec3(.05));}` : '') + (o.fsLuz || ''));
   };
   m.customProgramCacheKey = () => o.nome; m.name = o.nome; return m;
 };

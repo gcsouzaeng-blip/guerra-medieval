@@ -22,16 +22,38 @@ const T = J.terreno = {
       const rampa = suave(9, 4, Math.abs(x)) * suave(-112, -118, z) * suave(-168, -160, z); if (rampa > 0) h = mistura(h, mistura(1.2, CASTELO.h, suave(-116, -160, z)), rampa);
       H[i] = h;
     }
+    const FL = this.erosao(H, px), VL = this.vila = J.vilaPlano((x, z) => this.alt(x, z));
     for (let j = 0, i = 0; j < NG; j++) for (let k = 0; k < NG; k++, i++) {
       const a = H[j * NG + Math.max(0, k - 1)], b = H[j * NG + Math.min(NG - 1, k + 1)], c = H[Math.max(0, j - 1) * NG + k], d = H[Math.min(NG - 1, j + 1) * NG + k], nx = (a - b) / (2 * px), nz = (c - d) / (2 * px), l = 1 / Math.hypot(nx, 1, nz), ny = l;
       N[i * 4] = hf(nx * l); N[i * 4 + 1] = hf(ny); N[i * 4 + 2] = hf(nz * l); N[i * 4 + 3] = hf(1);
       const x = (k + .5) * px - MUNDO / 2, z = (j + .5) * px - MUNDO / 2, h = H[i], n1 = fbm2(x * .013 + 9, z * .013, 4), n2 = fbm2(x * .03 + 2, z * .03 + 8, 4);
-      const rocha = prende(suave(.86, .68, ny)), campo = suave(150, 60, Math.hypot(x, (z - 40) * .8)), estrada = suave(9, 3, Math.abs(x - 14 * Math.sin(z * .015)) + n2 * 5) * suave(280, 200, z) * (z > -170 ? 1 : 0), margem = suave(28, 12, Math.abs(z - rioZ(x)));
-      const patio = suave(6, -4, Math.max(Math.abs(x) - CASTELO.a, Math.abs(z - CASTELO.z) - CASTELO.b)), lama = prende(Math.max(campo * suave(-.12, .22, n1 + .06), estrada, margem * .7, patio)), praia = suave(NIVEL + 3.4, NIVEL + .5, h) * (x > XGELO - 30 ? 1 : 0), neve = (1 - praia) * prende(suave(95, 190, h + n1 * 70) * suave(.55, .8, ny) + suave(.16, .36, n2 + n1 * .5 + (z < -60 ? .12 : -.06)) * .9 * suave(.8, .92, ny) * (1 - lama * .8));
+      const canal = suave(5, 30, FL[i]), rocha = prende(Math.max(suave(.86, .68, ny), canal * suave(.97, .88, ny) * .85)), campo = suave(150, 60, Math.hypot(x, (z - 40) * .8)), estrada = suave(9, 3, Math.abs(x - 14 * Math.sin(z * .015)) + n2 * 5) * suave(280, 200, z) * (z > -170 ? 1 : 0), margem = suave(28, 12, Math.abs(z - rioZ(x)));
+      const patio = suave(6, -4, Math.max(Math.abs(x) - CASTELO.a, Math.abs(z - CASTELO.z) - CASTELO.b)), lama = prende(Math.max(campo * suave(-.12, .22, n1 + .06), estrada, margem * .7, patio, VL.dentro(x, z) ? VL.rua(x, z) : 0, suave(8, 2, Math.abs(z - (VL.z0 + (VL.nz >> 1) * VL.c + VL.c / 2)) + n2 * 4) * suave(118, 135, x) * (x < VL.x0 + 2 ? 1 : 0) * .85)), praia = suave(NIVEL + 3.4, NIVEL + .5, h) * (x > XGELO - 30 ? 1 : 0), neve = (1 - praia) * (1 - canal * .8) * prende(suave(95, 190, h + n1 * 70) * suave(.55, .8, ny) + suave(.16, .36, n2 + n1 * .5 + (z < -60 ? .12 : -.06)) * .9 * suave(.8, .92, ny) * (1 - lama * .8));
       S[i * 4] = prende((1 - lama) * (1 - rocha) * (1 - neve) * (.72 + n2)) * (1 - praia) * 255; S[i * 4 + 1] = neve * 255; S[i * 4 + 2] = Math.max(lama, praia * .9) * 255; S[i * 4 + 3] = rocha * 255;
     }
     const tx = (d, f, t, filt) => { const q = new THREE.DataTexture(d, NG, NG, f, t); q.magFilter = q.minFilter = filt; q.needsUpdate = true; return q; };
     U.uAltura.value = tx(H, THREE.RedFormat, THREE.FloatType, THREE.NearestFilter); U.uAltN.value = tx(N, THREE.RGBAFormat, THREE.HalfFloatType, THREE.LinearFilter); U.uSolo.value = tx(S, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter);
+  },
+  // Erosão hidráulica por gotas: cada gota de chuva desce a encosta, arranca terra onde corre depressa e a deposita onde perde força.
+  // Só as montanhas são erodidas; o campo de batalha, o castelo e o fundo do fiorde ficam como foram moldados. Devolve o fluxo por célula.
+  erosao(H, px) {
+    const r = semente(4242), FL = new Float32Array(NG * NG), M = new Float32Array(NG * NG), GOTAS = J.q && J.q.leve ? 32000 : 76000, VIDA = 44, INERCIA = .06, CARGA = .11, MINIMA = .004, ARRANCA = .32, DEPOSITA = .3, EVAPORA = .018, GRAV = 4, RAIO = 2, FUNDO = 7 / px;
+    for (let j = 0, i = 0; j < NG; j++) for (let k = 0; k < NG; k++, i++) { const x = (k + .5) * px - MUNDO / 2, z = (j + .5) * px - MUNDO / 2; M[i] = H[i] < NIVEL + .6 ? 0 : suave(250, 370, Math.hypot(x, z + 10)) * suave(40, 70, Math.hypot(x - MIRANTE.x, z - MIRANTE.z)); H[i] /= px; }
+    const pinc = []; { let s = 0; for (let b = -RAIO; b <= RAIO; b++) for (let a = -RAIO; a <= RAIO; a++) { const d = Math.hypot(a, b); if (d < RAIO + .5) { const w = 1 - d / (RAIO + .5); pinc.push(a, b, w); s += w; } } for (let i = 2; i < pinc.length; i += 3) pinc[i] /= s; }
+    const D0 = Float32Array.from(H);
+    for (let g = 0; g < GOTAS; g++) {
+      let x = 2 + r() * (NG - 5), y = 2 + r() * (NG - 5); if (M[(y | 0) * NG + (x | 0)] < .25) continue; let dx = 0, dy = 0, vel = 1, agua = 1, sed = 0;
+      for (let t = 0; t < VIDA; t++) {
+        const xi = x | 0, yi = y | 0, u = x - xi, v = y - yi, i = yi * NG + xi, a = H[i], b = H[i + 1], c = H[i + NG], d = H[i + NG + 1], gx = (b - a) * (1 - v) + (d - c) * v, gy = (c - a) * (1 - u) + (d - b) * u, h = a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
+        dx = dx * INERCIA - gx * (1 - INERCIA); dy = dy * INERCIA - gy * (1 - INERCIA); const l = Math.hypot(dx, dy); if (l < 1e-6) break; dx /= l; dy /= l; x += dx; y += dy; if (x < 2 || y < 2 || x > NG - 3 || y > NG - 3) break;
+        const xj = x | 0, yj = y | 0, u2 = x - xj, v2 = y - yj, k = yj * NG + xj, m = M[i]; if (M[k] <= 0) break; const nh = H[k] * (1 - u2) * (1 - v2) + H[k + 1] * u2 * (1 - v2) + H[k + NG] * (1 - u2) * v2 + H[k + NG + 1] * u2 * v2, dh = nh - h, cap = Math.max(-dh * vel * agua * CARGA, MINIMA);
+        FL[i] += agua;
+        if (sed > cap || dh > 0) { const q = (dh > 0 ? Math.min(dh, sed) : (sed - cap) * DEPOSITA) * m; sed -= q; H[i] += q * (1 - u) * (1 - v); H[i + 1] += q * u * (1 - v); H[i + NG] += q * (1 - u) * v; H[i + NG + 1] += q * u * v; }
+        else { const q = Math.min((cap - sed) * ARRANCA, -dh) * m; for (let p = 0; p < pinc.length; p += 3) { const n = i + pinc[p] + pinc[p + 1] * NG, e = Math.min(q * pinc[p + 2], H[n] - D0[n] + FUNDO); if (e > 0) { H[n] -= e; sed += e; } } }
+        vel = Math.sqrt(Math.max(0, vel * vel - dh * GRAV)); agua *= 1 - EVAPORA;
+      }
+    }
+    for (let i = 0; i < NG * NG; i++) H[i] *= px; return FL;
   },
   alt(x, z) {
     const u = prende((x / MUNDO + .5) * NG - .5, 0, NG - 1.001), v = prende((z / MUNDO + .5) * NG - .5, 0, NG - 1.001), i = u | 0, j = v | 0, fx = u - i, fz = v - j, H = this.H, a = j * NG + i;

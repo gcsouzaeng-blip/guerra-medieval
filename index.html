@@ -58,7 +58,7 @@
 <div id="carregando"><h1>Vale de Cinzas</h1><p id="carga" role="status">Buscando o motor gráfico</p><div class="trilho"><div id="barraCarga"></div></div></div>
 
 <script type="module">
-const carga = document.getElementById('carga'), lista = ['dados/dragao.js', 'dados/gente.js', 'dados/navios.js', ...['base', 'qualidade', 'texturas', 'materiais', 'ceu', 'terreno', 'agua', 'pos', 'particulas', 'humano', 'dragao', 'rival', 'fisica', 'castelo', 'natureza', 'cerco', 'navios', 'exercito', 'som', 'entrada', 'hud', 'jogo', 'inicio'].map(n => `js/${n}.js`)];
+const carga = document.getElementById('carga'), lista = ['dados/dragao.js', 'dados/gente.js', 'dados/navios.js', ...['base', 'qualidade', 'texturas', 'materiais', 'ceu', 'terreno', 'vila', 'agua', 'pos', 'particulas', 'efeitos', 'humano', 'dragao', 'rival', 'fisica', 'castelo', 'natureza', 'cerco', 'navios', 'exercito', 'som', 'entrada', 'hud', 'jogo', 'inicio'].map(n => `js/${n}.js`)];
 const traz = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.async = false; s.onload = ok; s.onerror = () => no(new Error(u)); document.head.append(s); });
 try {
   window.THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js').catch(() => import('https://unpkg.com/three@0.180.0/build/three.module.min.js'));

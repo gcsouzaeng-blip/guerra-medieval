@@ -11,11 +11,18 @@ const MOMENTOS = [
   { h: 1, el: 9, luz: [1.0, .74, .55], i: 4.8, topo: [.15, .18, .22], hor: [.58, .50, .43], halo: [.9, .6, .38], nev: [.46, .42, .37], den: 1.35, ev: 1.12, noite: 0 },
 ];
 const CEU_GLSL = /* glsl */`
-uniform vec3 uTopo,uHor,uHalo,uSolDir,uSolCor,uLuaDir;uniform float uNoite,uNuv,uT,uRelampago,uDisco;uniform sampler2D uRuido;uniform vec3 uNevoaCor;
+uniform vec3 uTopo,uHor,uHalo,uSolDir,uSolCor,uLuaDir;uniform vec2 uRay;uniform float uNoite,uNuv,uT,uRelampago,uDisco;uniform sampler2D uRuido;uniform vec3 uNevoaCor;
 float hh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float nuvem(vec2 p){return texture2D(uRuido,p).x*.62+texture2D(uRuido,p*2.7+.3).y*.27+texture2D(uRuido,p*7.1+.7).x*.13;}
+// Espalhamento de Rayleigh e de Mie pelo modelo analítico de Preetham: azul no alto, horizonte que avermelha quando o sol baixa
+vec3 atmosfera(vec3 d,vec3 sol){
+ const vec3 bR=vec3(5.80e-6,1.356e-5,3.027e-5)*1.6,bM=vec3(7.98e-6,1.2e-5,1.77e-5)*1.35;float mu=dot(d,sol),z=acos(clamp(d.y,0.,1.)),inv=1./(cos(z)+.15*pow(93.885-degrees(z),-1.253));
+ vec3 fex=exp(-(bR*8400.+bM*1250.)*inv);float fR=.0596831*(1.+mu*mu),g=.78,fM=.0795775*(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5);
+ float sE=1000.*max(0.,1.-exp(-((1.6110-acos(clamp(sol.y,-1.,1.)))/1.5)));vec3 fase=(bR*fR+bM*fM)/(bR+bM);
+ vec3 L=pow(sE*fase*(1.-fex),vec3(1.5));L*=mix(vec3(1.),pow(sE*fase*fex,vec3(.5)),clamp(pow(1.-sol.y,5.),0.,1.));return pow(L*.04+vec3(0.,.0003,.00075),vec3(.62));}
 vec3 ceu(vec3 d){
  float y=d.y;vec3 c=mix(uHor,uTopo,pow(clamp(y,0.,1.),.42));float s=max(dot(d,uSolDir),0.);float dia=1.-uNoite;
+ {vec3 at=atmosfera(d,uSolDir);float la=dot(at,vec3(.27,.62,.11));at=mix(vec3(la),at,.7)*uRay.x;c=mix(c,at,uRay.y*smoothstep(-.03,.05,uSolDir.y));}
  c+=uHalo*(pow(s,5.)*.42+pow(s,26.)*.9)*(1.-uNuv*.75);
  if(uDisco>.5)c+=uSolCor*(smoothstep(.99955,.9998,s)*60.+pow(s,900.)*4.)*dia*(1.-uNuv);
  float m=max(dot(d,uLuaDir),0.);float cr=texture2D(uRuido,d.xy*9.).x;
@@ -31,7 +38,7 @@ vec3 ceu(vec3 d){
 J.ceu = {
   hora: 0, chuva: 0, chuvaAlvo: 0, nuv: .35, trocaClima: 40, relamp: 0, proxRelamp: 5, rajada: 0, ligaCiclo: true,
   inicia(cena, R) {
-    const u = this.u = { uTopo: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uHalo: { value: new THREE.Color() }, uLuaDir: { value: new THREE.Vector3(-.42, .52, -.74).normalize() }, uNuv: { value: .4 }, uDisco: { value: 1 }, uSolDir: { value: new THREE.Vector3() }, uSolCor: { value: new THREE.Color() }, uNoite: U.uNoite, uT: U.uT, uRelampago: U.uRelampago, uRuido: U.uRuido, uNevoaCor: U.uNevoaCor };
+    const u = this.u = { uTopo: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uHalo: { value: new THREE.Color() }, uLuaDir: { value: new THREE.Vector3(-.42, .52, -.74).normalize() }, uRay: { value: new THREE.Vector2(.5, .6) }, uNuv: { value: .4 }, uDisco: { value: 1 }, uSolDir: { value: new THREE.Vector3() }, uSolCor: { value: new THREE.Color() }, uNoite: U.uNoite, uT: U.uT, uRelampago: U.uRelampago, uRuido: U.uRuido, uNevoaCor: U.uNevoaCor };
     const vs = 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', mat = d => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: d ? { ...u, uDisco: { value: 0 } } : u, vertexShader: vs, fragmentShader: 'precision highp float;varying vec3 vD;' + CEU_GLSL + 'void main(){gl_FragColor=vec4(ceu(normalize(vD)),1.);}' });
     const domo = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), mat(0)); domo.frustumCulled = false; domo.renderOrder = 50; cena.add(domo);
     this.cenaEnv = new THREE.Scene(); const d2 = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), mat(1)); d2.frustumCulled = false; this.cenaEnv.add(d2);

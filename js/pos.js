@@ -1,7 +1,7 @@
 // Pipeline de imagem: oclusão ambiente, névoa volumétrica, partículas suaves, profundidade de campo, motion blur, bloom e filme.
 'use strict';
 J.criaPos = function (R, cena, camera) {
-  const H = THREE.HalfFloatType, q = J.q, P = J.pos = { ex: 1, foco: 30, faixa: 25, dofForca: 1, mbForca: 1, dano: 0, cinza: 0 };
+  const H = THREE.HalfFloatType, q = J.q, P = J.pos = { ex: 1, foco: 30, faixa: 25, dofForca: 1, mbForca: 1, dano: 0, cinza: 0, raios: .062 };
   const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: H, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o });
   const tri = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3))); tri.frustumCulled = false; const S = new THREE.Scene(), C = new THREE.Camera(); S.add(tri);
   const cam = { uPI: { value: new THREE.Matrix4() }, uVPI: { value: new THREE.Matrix4() }, uVPA: { value: new THREE.Matrix4() }, uNF: { value: new THREE.Vector2(.1, 2500) }, uRes: { value: new THREE.Vector2() }, uTan: { value: new THREE.Vector2() } };
@@ -66,11 +66,18 @@ J.criaPos = function (R, cena, camera) {
       float l=dot(c,vec3(.27,.62,.11));float quente=smoothstep(.02,.32,c.r-max(c.g,c.b)*1.02);float azul=smoothstep(.015,.16,c.b-max(c.r*2.2,c.g*1.45));float sat=mix(.78,1.04,max(quente,azul));sat=mix(sat,.12,uCinza);c=mix(vec3(l),c,sat);c=pow(c,vec3(1./2.2));vec3 s=c*c*(3.-2.*c);c=mix(c,s,.64);c*=mix(vec3(.90,.99,1.09),vec3(1.035,1.,.955),smoothstep(.08,.62,l));
       c=mix(c,vec3(.30,.02,.012)*(.4+c),uDano*smoothstep(.10,.62,r2*1.5)*.9);float gr=fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.,vec2(12.9898,78.233)))*43758.5453);c+=(gr-.5)*.030*(1.-l*.6);o=vec4(c,1.);}`, { tC: v(null), tB: v(null), uEx: v(1), uDano: v(0), uCinza: v(0), uChuva: U.uChuva });
 
+  // raios crepusculares: de cada ponto da tela marcha até o sol e soma o céu que não está tapado por montanha, vela ou asa
+  const mRaio = pass(/* glsl */`uniform vec2 uSolT;uniform float uAsp;
+    void main(){vec2 d=uSolT-vU;float L=length(d*vec2(uAsp,1.));vec2 st=d/20.*min(1.,.85/max(L,1e-3));float j=ign(gl_FragCoord.xy),s=0.;
+      for(int i=0;i<20;i++){vec2 u=vU+st*(float(i)+j);float ceu=step(.99995,texture(tD,u).r)*step(0.,min(u.x,u.y))*step(max(u.x,u.y),1.);vec2 r=(uSolT-u)*vec2(uAsp,1.);s+=ceu*exp(-dot(r,r)*7.)*(1.-float(i)*.025);}
+      o=vec4(s/20.);}`, { uSolT: v(new THREE.Vector2()), uAsp: v(1) });
+  const mRaioC = pass(`uniform sampler2D tR;uniform vec3 uCor;void main(){vec2 px=1./uRes;float s=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)s+=texture(tR,vU+vec2(x,y)*px*1.5).r*(2.-abs(float(x)))*(2.-abs(float(y)));s/=16.;o=vec4(uCor*s*s*(3.-2.*s),1.);}`, { tR: v(null), uCor: v(new THREE.Color()) }, { blending: THREE.AdditiveBlending, transparent: true });
+  const solT = new THREE.Vector4(), frenteC = new THREE.Vector3();
   let W = 0, HH = 0, A = {};
   P.tamanho = (w, h) => {
     if (w === W && h === HH) return; W = w; HH = h; for (const k in A) Array.isArray(A[k]) ? A[k].forEach(x => x.dispose()) : (A[k].depthTexture && A[k].depthTexture.dispose(), A[k].dispose());
     const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType), mw = Math.ceil(w / 2), mh = Math.ceil(h / 2);
-    A = { cena: rt(w, h, { depthBuffer: true, depthTexture: dt, samples: q.msaa }), a: rt(w, h), b: rt(w, h), ao: rt(mw, mh, { type: THREE.UnsignedByteType, format: THREE.RedFormat }), ao2: rt(mw, mh, { type: THREE.UnsignedByteType, format: THREE.RedFormat }), vol: rt(mw, mh), vol2: rt(mw, mh), dof: rt(mw, mh), vel: rt(w / 3, h / 3, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), bl: [] };
+    A = { cena: rt(w, h, { depthBuffer: true, depthTexture: dt, samples: q.msaa }), a: rt(w, h), b: rt(w, h), ao: rt(mw, mh, { type: THREE.UnsignedByteType, format: THREE.RedFormat }), ao2: rt(mw, mh, { type: THREE.UnsignedByteType, format: THREE.RedFormat }), vol: rt(mw, mh), vol2: rt(mw, mh), raio: rt(mw, mh, { type: THREE.UnsignedByteType, format: THREE.RedFormat }), dof: rt(mw, mh), vel: rt(w / 3, h / 3, { depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), bl: [] };
     for (let i = 0, x = mw, y = mh; i < 6 && y > 6; i++, x = Math.ceil(x / 2), y = Math.ceil(y / 2)) A.bl.push(rt(x, y)); P.alvos = A;
   };
   const vpA = new THREE.Matrix4(), vp = new THREE.Matrix4(), branca = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); branca.needsUpdate = true; let primeira = true;
@@ -78,11 +85,14 @@ J.criaPos = function (R, cena, camera) {
     const ro = (m, d) => { m.uniforms.tD.value = d; }, D = A.cena.depthTexture; camera.updateMatrixWorld(); vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); if (primeira) { vpA.copy(vp); primeira = false; }
     cam.uVPA.value.copy(vpA); cam.uVPI.value.copy(vp).invert(); cam.uNF.value.set(camera.near, camera.far); cam.uTan.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360)); P.vpA = vpA;
     R.setRenderTarget(A.cena); R.clear(); R.render(cena, camera);
-    const meia = [A.ao.width, A.ao.height]; for (const m of [mAO, mBor, mVol, mVolB, mComp, mDof, mDofC, mMB]) ro(m, D);
+    const meia = [A.ao.width, A.ao.height]; for (const m of [mAO, mBor, mVol, mVolB, mComp, mDof, mDofC, mMB, mRaio]) ro(m, D);
     cam.uRes.value.set(...meia);
     if (q.ao) { vai(mAO, A.ao); mBor.uniforms.tA.value = A.ao.texture; mBor.uniforms.uDir.value.set(1, 0); vai(mBor, A.ao2); mBor.uniforms.tA.value = A.ao2.texture; mBor.uniforms.uDir.value.set(0, 1); vai(mBor, A.ao); }
     const sh = J.ceu.sol.shadow; uNev.tS.value = sh.map ? sh.map.texture : branca; uNev.uSM.value.copy(sh.matrix); vai(mVol, A.vol); mVolB.uniforms.tA.value = A.vol.texture; vai(mVolB, A.vol2);
     mComp.uniforms.tC.value = A.cena.texture; mComp.uniforms.tAO.value = q.ao ? A.ao.texture : branca; mComp.uniforms.tV.value = A.vol2.texture; mComp.uniforms.uMeia.value.set(...meia); vai(mComp, A.a);
+    if (q.raios) { const sd = U.uSolDir.value; camera.getWorldDirection(frenteC); const fr = frenteC.dot(sd), forca = suave(.12, .55, fr) * (1 - .85 * J.ceu.nuv * J.ceu.chuva) * (1 - .6 * U.uNoite.value) * suave(-.02, .06, sd.y);
+      if (forca > .01) { solT.set(camera.position.x + sd.x * 900, camera.position.y + sd.y * 900, camera.position.z + sd.z * 900, 1).applyMatrix4(vp); mRaio.uniforms.uSolT.value.set(solT.x / solT.w * .5 + .5, solT.y / solT.w * .5 + .5); mRaio.uniforms.uAsp.value = W / HH; cam.uRes.value.set(...meia); vai(mRaio, A.raio);
+        mRaioC.uniforms.tR.value = A.raio.texture; mRaioC.uniforms.uCor.value.copy(U.uSolCor.value).multiplyScalar(P.raios * forca); const ac = R.autoClear; R.autoClear = false; vai(mRaioC, A.a); R.autoClear = ac; } }
     if (cenaP) { const ac = R.autoClear; R.autoClear = false; P.profundidade.value = D; P.resolucao.value.set(W, HH); R.setRenderTarget(A.a); R.render(cenaP, camera); R.autoClear = ac; }
     let x = A.a, y = A.b; const troca = () => { [x, y] = [y, x]; };
     if (q.dof && P.dofForca > .02) { uF.uFoco.value = P.foco; uF.uFaixa.value = P.faixa; uF.uFo.value = P.dofForca; uF.uPe.value = P.dofPerto; cam.uRes.value.set(...meia); mDof.uniforms.tC.value = x.texture; vai(mDof, A.dof); mDofC.uniforms.tC.value = x.texture; mDofC.uniforms.tB.value = A.dof.texture; vai(mDofC, y); troca(); }
