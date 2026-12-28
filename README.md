@@ -1,6 +1,6 @@
 # Vale de Cinzas
 
-Jogo 3D de guerra medieval em terceira pessoa, no navegador. Você monta um dragão vermelho, voa por um vale tomado pela névoa, queima as máquinas de cerco, derruba a muralha do castelo bloco por bloco, pousa e luta a pé com a espada enquanto o dragão morde e varre com a cauda.
+Jogo 3D de guerra medieval em terceira pessoa, no navegador. Você monta um dragão vermelho, voa por um vale tomado pela névoa, queima as máquinas de cerco, duela no ar com um dragão negro, derruba a muralha do castelo bloco por bloco, pousa e luta a pé com a espada enquanto o dragão morde e varre com a cauda.
 
 Tudo é código: não há modelos, texturas nem sons baixados. O dragão e os soldados são esculpidos por campos de distância (`ferramentas/`), as texturas nascem na placa de vídeo ao abrir a página e o som é sintetizado. A única dependência externa é o three.js 0.180, carregado da internet.
 
@@ -8,7 +8,7 @@ Tudo é código: não há modelos, texturas nem sons baixados. O dragão e os so
 
 1. Baixe o repositório (botão **Code**, depois **Download ZIP**) e extraia.
 2. Abra `index.html` no Chrome, Edge ou Firefox, com internet ligada.
-3. Escolha a hora da batalha, o aparelho e a qualidade, e clique em **Montar o dragão**.
+3. Escolha a hora da batalha, o aparelho, a dificuldade e a qualidade, e clique em **Montar o dragão**.
 
 Para jogar por um link, ative o GitHub Pages em **Settings**, **Pages**, apontando para a pasta raiz do ramo que contém o jogo.
 
@@ -17,8 +17,11 @@ Requisitos: navegador com WebGL 2 e aceleração de hardware. Com placa de víde
 ### Objetivos
 
 1. Destruir as seis catapultas.
-2. Romper a muralha ou o portal do castelo.
-3. Derrotar o senhor do castelo, que espera no pátio.
+2. Vencer o dragão negro, que desce das montanhas quando metade das catapultas cai, quando a muralha começa a ceder ou depois de quatro minutos.
+3. Romper a muralha ou o portal do castelo.
+4. Derrotar o senhor do castelo, que espera no pátio.
+
+A dificuldade (**Escudeiro**, **Cavaleiro**, **Lenda**) muda o dano que você e o dragão recebem. O melhor tempo de cada uma fica guardado no navegador.
 
 ### Controles no computador
 
@@ -45,9 +48,12 @@ Requisitos: navegador com WebGL 2 e aceleração de hardware. Com placa de víde
 | | Espaço | rolar |
 | | Q / E / R | ordenar ao dragão: morder, cauda, fogo |
 | | F | montar, ou chamar o dragão se estiver longe |
-| Sempre | Esc / M / H | pausa / som / ajuda |
+| Sempre | T ou Tab | travar a mira no dragão negro, no senhor, em catapulta ou balista |
+| | Esc / M / H | pausa / som / ajuda |
 
 No celular, o dedo esquerdo guia, o dedo direito mira e os botões mudam conforme a situação.
+
+Na pausa dá para ajustar a sensibilidade da mira, o volume e inverter o eixo vertical.
 
 ## Mecânica de voo
 
@@ -60,6 +66,17 @@ O voo troca altura por velocidade, sem velocidade fixa. O código está em `pass
 - **Vento das asas.** Voando baixo, cada batida deita a grama, levanta poeira e derruba soldados.
 - **Pouso.** O impacto afunda o solo, abre crateras e arremessa quem estiver embaixo. Pousar rápido demais machuca.
 - **Asas feridas.** Rasgos reduzem empuxo e giro e fazem o dragão balançar. Elas se recuperam no chão.
+
+## Duelo no ar
+
+O comportamento do dragão negro está em `js/rival.js`.
+
+- **Ronda e ataque.** Ele circula, avança cuspindo fogo e volta de frente quando a curva não fecha. Também vira o pescoço e sopra de lado.
+- **Freada.** Perseguido de perto, abre as asas contra o vento para você passar à frente dele.
+- **Fuga.** Depois de levar muito dano seguido, foge em zigue-zague antes de voltar.
+- **No chão.** Se você pousar ou estiver a pé, ele passa rasante e incendeia tudo na linha do voo, inclusive soldados.
+- **Como ferir.** Fogo contínuo tira mais vida. A trombada fere os dois, e fere mais o rival quanto mais rápido você vier. A rajada de asas interrompe o ataque.
+- **Queda.** Vencido, cai girando em chamas, abre cratera, derruba árvores e muros e fica no campo até o fim da batalha.
 
 ## Sistema de dano
 
@@ -102,6 +119,7 @@ Na qualidade **Baixa**, a oclusão de ambiente e a profundidade de campo ficam d
 | `index.html`, `estilo.css` | página, menu e interface |
 | `js/jogo.js` | regras, voo, combate, câmeras e objetivos |
 | `js/dragao.js`, `js/humano.js` | corpo, poses e materiais do dragão e das pessoas |
+| `js/rival.js` | dragão negro e duelo no ar |
 | `js/exercito.js`, `js/cerco.js` | soldados, catapultas e balistas |
 | `js/castelo.js`, `js/fisica.js` | muralha destrutível e destroços |
 | `js/natureza.js`, `js/terreno.js`, `js/ceu.js` | fogo, árvores, grama, solo e clima |

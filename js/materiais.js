@@ -26,7 +26,7 @@ const LIB_FS = /* glsl */`
 varying vec3 vPW;varying vec3 vPR;varying vec3 vNR;
 uniform float uT,uMolhado,uChuva,uNoite,uRelampago,uFogoG;uniform vec3 uVento,uSolDir,uSolCor,uCeuCor,uNevoaCor;uniform sampler2D uRuido;
 float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-vec3 pesoTri(vec3 n){vec3 w=pow(abs(n),vec3(5.));return w/(w.x+w.y+w.z);}
+vec3 pesoTri(vec3 n){vec3 w=pow(abs(n),vec3(5.));return w/max(w.x+w.y+w.z,1e-9);}
 vec4 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy)*w.x+texture2D(t,p.xz)*w.y+texture2D(t,p.xy)*w.z;}
 // normal triplanar no espaço de repouso; devolve perturbação do normal
 vec3 triN(sampler2D t,vec3 p,vec3 n,vec3 w,float f){vec2 x=(texture2D(t,p.zy).xy*2.-1.)*f,y=(texture2D(t,p.xz).xy*2.-1.)*f,z=(texture2D(t,p.xy).xy*2.-1.)*f;vec3 s=sign(n);return normalize(n+vec3(0.,x.y,x.x)*w.x+vec3(y.x,0.,y.y)*w.y+vec3(z.x,z.y,0.)*w.z);}

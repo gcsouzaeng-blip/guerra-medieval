@@ -24,6 +24,12 @@ function crista2(x, y, o = 5) { let s = 0, a = .5, p = 1; for (let i = 0; i < o;
 
 // malhas empacotadas em dados/malhas.js
 const _malhas = {};
+// vértice sem normal (superfície fina, faces opostas se anulam) recebe a direção das suas faces
+function consertaNormais(p, n, I) {
+  const ruim = i => Math.abs(n[i * 3]) + Math.abs(n[i * 3 + 1]) + Math.abs(n[i * 3 + 2]) < .2, soma = new Map(); for (let i = 0; i < n.length / 3; i++) if (ruim(i)) soma.set(i, [0, 0, 0]); if (!soma.size) return;
+  for (let f = 0; f < I.length; f += 3) { const [a, b, c] = [I[f], I[f + 1], I[f + 2]]; if (!soma.has(a) && !soma.has(b) && !soma.has(c)) continue; const u = [0, 1, 2].map(k => p[b * 3 + k] - p[a * 3 + k]), v = [0, 1, 2].map(k => p[c * 3 + k] - p[a * 3 + k]), x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], L = Math.hypot(...x); if (L < 1e-12) continue; for (const i of [a, b, c]) { const s = soma.get(i); if (!s) continue; const o = s[0] * x[0] + s[1] * x[1] + s[2] * x[2] < 0 ? -1 : 1; for (let k = 0; k < 3; k++) s[k] += o * x[k] / L; } }
+  for (const [i, s] of soma) { const L = Math.hypot(...s) || 1; for (let k = 0; k < 3; k++) n[i * 3 + k] = L === 1 && !s[k] && k === 1 && !s[0] && !s[2] ? 1 : s[k] / L; }
+}
 function geometria(nome) {
   if (_malhas[nome]) return _malhas[nome];
   const m = window.MALHAS[nome], b = (s, T) => { const r = atob(s), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return new T(u.buffer); };
@@ -32,7 +38,7 @@ function geometria(nome) {
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
   g.setAttribute('aDados', new THREE.BufferAttribute(b(m.D, Uint8Array), 4, true));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(b(m.O, Uint8Array), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(b(m.W, Uint8Array), 4, true));
-  g.setIndex(new THREE.BufferAttribute(b(m.I, m.i32 ? Uint32Array : Uint16Array), 1)); g.computeBoundingSphere();
+  g.setIndex(new THREE.BufferAttribute(b(m.I, m.i32 ? Uint32Array : Uint16Array), 1)); consertaNormais(p, n, g.index.array); g.computeBoundingSphere();
   return _malhas[nome] = g;
 }
 function esqueleto(def) {

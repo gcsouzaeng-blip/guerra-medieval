@@ -79,7 +79,7 @@ J.iniciaTerreno = function (cena, R) {
   const cheia = grade(false), anel = grade(true), X = J.tex, uni = n => ({ uAnel: { value: new THREE.Vector4() }, tLama: { value: X.lama }, tLamaN: { value: X.lamaN }, tRel: { value: X.relva }, tRelN: { value: X.relvaN }, tRoc: { value: X.rocha }, tRocN: { value: X.rochaN } });
   T.aneis = Array.from({ length: niveis }, (_, n) => {
     const u = uni(n), m = new THREE.Mesh(n ? anel : cheia); m.frustumCulled = false; J.usa(m, {
-      nome: 'terreno', uni: u, sombra: false, vsPars: ALTURA_GLSL + 'uniform vec4 uAnel;', // xy centro, z espaçamento
+      nome: 'terreno', uni: u, sombra: false, fsLuz: `{float lf=smoothstep(110.,300.,length(cameraPosition-vPW));vec3 Nf=normalize(texture2D(uAltN,vPW.xz/${MUNDO}.+.5).xyz);float ra=mix(1.,smoothstep(.0,.42,dot(Nf,uSolDir)),lf);reflectedLight.directDiffuse*=ra;reflectedLight.directSpecular*=ra;}`, vsPars: ALTURA_GLSL + 'uniform vec4 uAnel;', // xy centro, z espaçamento
       vs: /* glsl */`vec2 lg=position.xz;float bo=max(abs(lg.x),abs(lg.y))/${N / 2}.;float mo=clamp((bo-.72)/.22,0.,1.);vec2 pa=mod(lg,2.);lg-=pa*mo*vec2(1.);vec2 xz=uAnel.xy+lg*uAnel.z;transformed=vec3(xz.x,alt(xz)+def(xz)-uAnel.w,xz.y);`,
       fsPars: 'uniform sampler2D uAltN,uSolo,uMarca,uDeform,tLama,tLamaN,tRel,tRelN,tRoc,tRocN;float dr(vec2 u){float t=texture2D(uDeform,u).r-' + NEUTRO.toFixed(5) + ';return t<0.?t*1.75:t;}vec3 des(vec4 n,float f){return vec3((n.xy*2.-1.)*f,1.);}',
       fs: /* glsl */`
@@ -91,14 +91,18 @@ J.iniciaTerreno = function (cena, R) {
         #define CAM(t,tn,e,c,n) vec4 c=mix(texture2D(t,p*e),texture2D(t,p.yx*e*.23+.37),.35+.4*lon);vec4 n=mix(texture2D(tn,p*e),texture2D(tn,p.yx*e*.23+.37).yxzw,.3+.4*lon);
         CAM(tLama,tLamaN,.17,cl,nl) CAM(tRel,tRelN,.26,cg,ng)
         vec3 w3=pesoTri(N);vec3 pr=vPW*.055;vec4 ro=tri(tRoc,pr,w3),rn=vec4(0.);vec3 nr=triN(tRocN,pr,N,w3,1.4);vec4 ro2=tri(tRoc,pr*.21,w3);
+        // montanha: relevo e ruído em escala grande nos três eixos, para a encosta não esticar
+        float enc=1.-smoothstep(.70,.93,N.y);vec4 rt=tri(uRuido,vPW*.013+.2,w3);vec3 nG=triN(tRocN,pr*.17+.13,N,w3,2.6);nr=normalize(mix(nr,nr*.45+nG,.35+.55*lon));
         float g=clamp(so.r*1.3+var*.7-.05,0.,1.)*(1.-mk.r),ne=clamp(so.g*1.45-.18+var*.9,0.,1.),la=so.b;
         g=smoothstep(.35,.62,g+(cg.a-cl.a)*.55);
         vec3 a=mix(cor2(cl),cor2(cg)*(1.+var*.6),g);float ru=mix(nl.z,ng.z,g);float cav=mix(nl.w,ng.w,g);vec3 dn=mix(des(nl,1.1),des(ng,1.),g);
         vec3 T1=normalize(vec3(1.,0.,0.)-N*N.x),B1=cross(T1,N)*-1.;B1=normalize(vec3(0.,0.,1.)-N*N.z);
         vec3 nn=normalize(T1*dn.x*mix(1.,.45,lon)+B1*dn.y*mix(1.,.45,lon)+N);
-        float ro_=smoothstep(.25,.6,so.a+(ro.a-.5)*.5);a=mix(a,cor2(ro)*(.55+1.1*ro2.a)*1.05,ro_);ru=mix(ru,.86,ro_);nn=normalize(mix(nn,nr,ro_));cav=mix(cav,.7+.3*ro.a,ro_);
+        float ro_=smoothstep(.25,.6,so.a+(ro.a-.5)*.5);float estr=texture2D(uRuido,vec2(vPW.y*.017+rt.x*.22,.37+rt.y*.12)).x;a=mix(a,cor2(ro)*(.40+1.25*ro2.a)*mix(vec3(.62,.60,.60),vec3(1.32,1.22,1.10),smoothstep(.34,.66,estr*.7+rt.y*.3)),ro_);ru=mix(ru,.86,ro_);nn=normalize(mix(nn,nr,ro_));cav=mix(cav,.7+.3*ro.a,ro_);
         // neve suja; derrete onde queimou
         float nv=smoothstep(.42,.66,ne+(1.-cl.a)*.28-.1+(.5-r1.z)*.25-(1.-smoothstep(.45,.8,N.y))*.6)*(1.-smoothstep(.05,.4,max(mk.a,mk.r)));nv*=smoothstep(-.30,-.02,de);
+        // na encosta a neve pousa nas saliências e acompanha a altura
+        float nE=smoothstep(.30,.74,nr.y+(ro2.a-.45)*.55+(rt.x-.5)*.5)*smoothstep(8.,120.,vPW.y+(rt.y-.5)*130.);nv=mix(nv,nE*.92,enc);
         vec3 cn=mix(vec3(.60,.63,.66),vec3(.36,.33,.29),smoothstep(.45,.75,r1.y+so.b*.4));a=mix(a,cn,nv);ru=mix(ru,.62,nv);nn=normalize(mix(nn,N+vec3(r1.x-.5,0.,r1.y-.5)*.25,nv*.8));cav=mix(cav,.95,nv);
         // deformação: lama exposta no fundo da pegada, normal pela derivada
         float e=1.6/ARES.;vec2 gd=vec2(dr(um+vec2(e,0.))-dr(um-vec2(e,0.)),dr(um+vec2(0.,e))-dr(um-vec2(0.,e)))*dentro/(2.*e*${ARENA}.);gd*=smoothstep(140.,30.,dist);
@@ -112,7 +116,7 @@ J.iniciaTerreno = function (cena, R) {
         molha(a,ru,N,1.-nv*.6);float on=uChuva*smoothstep(50.,8.,dist);vec2 ri=vec2(0.);if(on>.01){for(int i=0;i<2;i++){vec2 q=p*(1.7+float(i)*.9),ic=floor(q),fc=fract(q)-.5;float hh=hs(ic+float(i)*19.);float tt=fract(uT*1.3+hh);float rr=length(fc);ri+=fc/max(rr,.02)*sin(rr*46.-tt*30.)*exp(-pow((rr-tt*.45)*14.,2.))*(1.-tt);}}
         a=mix(a,a*.38,poca);ru=mix(ru,.045,poca);nn=normalize(mix(nn,N,poca*.93)+vec3(ri.x,0.,ri.y)*.22*on*max(poca,.2));cav=mix(cav,1.,poca);
         float pulso=.6+.4*sin(uT*2.3+r1.x*30.)*sin(uT*3.7+r1.z*20.);float fenda=smoothstep(.55,.2,cl.a+.25*r1.z);emi=vec3(1.,.21,.03)*pow(mk.g,2.2)*fenda*pulso*3.2*uFogoG+vec3(1.,.09,.01)*mk.g*mk.g*.05*uFogoG;
-        float lg=smoothstep(90.,340.,dist);ru=max(ru,.56*lg);nn=normalize(mix(nn,N,.6*lg));
+        float lg=smoothstep(90.,340.,dist);ru=max(ru,mix(.58,.90,nv)*lg);a*=1.-.35*nv*lg*(1.-smoothstep(.05,.5,dot(N,uSolDir)));nn=normalize(mix(nn,N,.6*lg));
         alb=a;rug=ru;nw=nn;oc=cav;oe=mix(cav,1.,.4);`.replace("ARES", String(J.q.marca * 2)),
     }); cena.add(m); return { m, u, esp: esp0 * 2 ** n };
   });

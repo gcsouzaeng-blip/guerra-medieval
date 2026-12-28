@@ -4,7 +4,7 @@ J.iniciaEntrada = function (tela) {
   const E = J.ent = { t: new Set(), novo: new Set(), dx: 0, dy: 0, x: 0, y: 0, toque: false, preso: false, sens: 1 };
   E.tem = c => E.t.has(c); E.foi = c => E.novo.has(c); E.fim = () => { E.novo.clear(); E.dx = E.dy = 0; }; E.solta = () => { E.t.clear(); E.x = E.y = 0; };
   const desce = c => { if (!E.t.has(c)) E.novo.add(c); E.t.add(c); }, sobe = c => E.t.delete(c); E.desce = desce; E.sobe = sobe;
-  addEventListener('keydown', e => { if (e.repeat && e.code !== 'Tab') { if (J.jogo.ativo) e.preventDefault(); return; } if (J.jogo.ativo && !e.ctrlKey && !e.metaKey && /^(Key|Space|Shift|Arrow|Digit)/.test(e.code)) e.preventDefault(); if (e.code === 'Escape' || e.code === 'KeyP') { J.jogo.pausa(); return; } desce(e.code.replace('ShiftRight', 'ShiftLeft')); });
+  addEventListener('keydown', e => { if (e.repeat) { if (J.jogo.ativo) e.preventDefault(); return; } if (J.jogo.ativo && !e.ctrlKey && !e.metaKey && /^(Key|Space|Shift|Arrow|Digit|Tab)/.test(e.code)) e.preventDefault(); if (e.code === 'Escape' || e.code === 'KeyP') { J.jogo.pausa(); return; } desce(e.code.replace('ShiftRight', 'ShiftLeft')); });
   addEventListener('keyup', e => sobe(e.code.replace('ShiftRight', 'ShiftLeft'))); addEventListener('blur', () => { E.solta(); if (J.jogo.ativo) J.jogo.pausa(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && J.jogo.ativo) J.jogo.pausa(true); });
   tela.addEventListener('contextmenu', e => e.preventDefault());
