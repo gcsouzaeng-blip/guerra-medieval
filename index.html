@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vale de Cinzas</title>
+<meta name="claude:search" content="Jogo 3D medieval de guerra em terceira pessoa no navegador. O jogador monta um dragão vermelho, voa sobre um vale nevoento, queima catapultas, derruba a muralha do castelo bloco por bloco, pousa, luta a pé com espada enquanto o dragão morde e varre com a cauda. Clima dinâmico, noite com tochas, exércitos com centenas de soldados.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Grenze:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="carregando" data-modo="solo">
+<canvas id="tela" aria-label="Cena do jogo"></canvas>
+
+<div id="hud">
+  <div id="marcas" aria-hidden="true"></div>
+  <div id="mira" aria-hidden="true"></div>
+  <ol id="objetivos">
+    <li id="o0"><i></i><span></span></li>
+    <li id="o1"><i></i><span></span></li>
+    <li id="o2"><i></i><span></span></li>
+    <li class="moral"><b>Exército inimigo</b><div class="trilho fino"><div id="bMoral"></div></div><em><span id="abates">0</span> abatidos</em></li>
+  </ol>
+  <div id="chefe"><b>Senhor do castelo</b><div class="trilho"><div id="bChefe"></div></div></div>
+  <p id="fala" role="status"></p>
+  <div id="barras">
+    <div class="linha vida"><b>Dragão</b><div class="trilho"><div id="bVida"></div></div></div>
+    <div class="linha asas"><b>Asas</b><div class="trilho"><div id="bAsas"></div></div></div>
+    <div class="linha fogo"><b>Fogo</b><div class="trilho"><div id="bFogo"></div></div></div>
+    <div class="linha fol"><b>Fôlego</b><div class="trilho"><div id="bFol"></div></div></div>
+    <div class="linha cav"><b>Cavaleiro</b><div class="trilho"><div id="bCav"></div></div></div>
+  </div>
+  <div id="voo"><span><b id="vel">0</b> km/h</span><span><b id="alt">0</b> m</span></div>
+  <div id="ajuda"></div>
+  <button id="bPausa" type="button" aria-label="Pausar">Pausa</button>
+</div>
+
+<div id="toque"><div id="direcional"><i></i></div><div id="botoes"></div></div>
+
+<main id="inicio">
+  <h1>Vale de Cinzas</h1>
+  <p class="sub">Monte o dragão, queime o cerco, derrube a muralha e enfrente o senhor do castelo no pátio.</p>
+  <div class="escolhas">
+    <fieldset id="gMomento"><legend>Hora da batalha</legend><button type="button" data-v="entardecer">Entardecer</button><button type="button" data-v="tempestade">Noite de chuva</button><button type="button" data-v="amanhecer">Amanhecer</button></fieldset>
+    <fieldset id="gAparelho"><legend>Jogar no</legend><button type="button" data-v="computador">Computador</button><button type="button" data-v="celular">Celular</button></fieldset>
+    <fieldset id="gQual"><legend>Qualidade</legend><button type="button" data-v="baixa">Baixa</button><button type="button" data-v="media">Média</button><button type="button" data-v="alta">Alta</button></fieldset>
+  </div>
+  <button id="bJoga" class="forte" type="button">Montar o dragão</button>
+  <p id="dica"></p>
+</main>
+
+<section id="pausado" class="painel" aria-label="Jogo pausado"><h2>Pausa</h2><button id="bContinua" class="forte" type="button">Continuar</button><button id="bNova" type="button">Nova batalha</button><p>M liga e desliga o som. H mostra os controles.</p></section>
+<section id="final" class="painel" aria-label="Fim da batalha"><h2 id="fimT"></h2><p id="fimP"></p><p id="fimN"></p><button id="bVolta" class="forte" type="button"></button><button id="bNova2" type="button">Nova batalha</button></section>
+<div id="carregando"><h1>Vale de Cinzas</h1><p id="carga" role="status">Buscando o motor gráfico</p><div class="trilho"><div id="barraCarga"></div></div></div>
+
+<script type="module">
+const carga = document.getElementById('carga'), lista = ['dados/dragao.js', 'dados/gente.js', ...['base', 'qualidade', 'texturas', 'materiais', 'ceu', 'terreno', 'pos', 'particulas', 'humano', 'dragao', 'fisica', 'castelo', 'natureza', 'cerco', 'exercito', 'som', 'entrada', 'hud', 'jogo', 'inicio'].map(n => `js/${n}.js`)];
+const traz = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.async = false; s.onload = ok; s.onerror = () => no(new Error(u)); document.head.append(s); });
+try {
+  window.THREE = await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js').catch(() => import('https://unpkg.com/three@0.180.0/build/three.module.min.js'));
+  carga.textContent = 'Trazendo o dragão'; for (const u of lista) await traz(u);
+} catch (e) { console.error(e); carga.textContent = 'Não foi possível baixar o jogo. Confira a internet e recarregue a página.'; }
+</script>
+</body>
+</html>

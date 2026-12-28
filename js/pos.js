@@ -30,14 +30,14 @@ J.criaPos = function (R, cena, camera) {
     float H(vec2 p){ivec2 i=ivec2(clamp((p/${MUNDO}.+.5)*${NG}.,vec2(0.),vec2(${NG - 1}.)));return texelFetch(uAltura,i,0).r;}
     float dens(vec3 p,float ruido){float y=p.y-3.;float h=exp(-max(y,0.)/9.);float alto=exp(-max(y,0.)/60.)*.10;
       float banco=smoothstep(170.,40.,length((p.xz-vec2(0.,10.))*vec2(.75,1.)))*.95+smoothstep(60.,10.,abs(p.z+92.))*.7;float d=(h*(.42+banco)*smoothstep(.30,.78,ruido)*2.1+alto*(.6+.8*ruido));
-      vec3 a=p-uAsa.xyz;d*=mix(1.,smoothstep(3.,16.,length(a*vec3(1.,.6,1.))),clamp(uAsa.w*1.3,0.,.9));return d*.023*uNevoaDen;}
+      vec3 a=p-uAsa.xyz;d*=mix(1.,smoothstep(3.,16.,length(a*vec3(1.,.6,1.))),clamp(uAsa.w*1.3,0.,.9));return d*.0165*uNevoaDen;}
     void main(){float dz=texture(tD,vU).r;vec3 fim=mundo(vU,dz);vec3 r=fim-uCamP;float L=length(r);r/=L;float ceu=step(.99999,dz);float M=min(L,240.);if(ceu>.5)M=240.;
       if(r.y>.0){float sobe=(95.-uCamP.y)/max(r.y,.001);if(uCamP.y<95.)M=min(M,sobe);}
-      const int N=PASSOS;float j=ign(gl_FragCoord.xy+3.);vec3 soma=vec3(0.);float tr=1.;float ant=0.;float mu=dot(r,uSolDir);float g=.62;float hg=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)*.0796;float fase=min(hg,.40)*.30+.022;
+      const int N=PASSOS;float j=ign(gl_FragCoord.xy+3.);vec3 soma=vec3(0.);float tr=1.;float ant=0.;float mu=dot(r,uSolDir);float g=.62;float hg=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)*.0796;float fase=min(hg,.36)*.26+.020;
       for(int i=0;i<N;i++){float f=(float(i)+j)/float(N);float t=M*f*f*.85+M*f*.15;float dt=t-ant;ant=t;vec3 p=uCamP+r*t;
         float ru=texture(uRuido3,p*vec3(.0105,.019,.0105)+vec3(uVento.x,0.,uVento.y)*-uT*.011).r*.68+texture(uRuido3,p*vec3(.034,.05,.034)-vec3(uVento.x,.2,uVento.y)*uT*.03).r*.32;
         float d=dens(p,ru);if(d<1e-5)continue;vec4 sc=uSM*vec4(p,1.);float so=1.;if(all(greaterThan(sc.xyz,vec3(.002)))&&all(lessThan(sc.xyz,vec3(.998))))so=step(sc.z-.0015,unpackRGBAToDepth(texture(tS,sc.xy)));
-        vec3 li=uNevoaCor*(.46+.3*ru)+uSolCor*so*fase;
+        vec3 li=uNevoaCor*(.36+.3*ru)+uSolCor*so*fase;
         for(int k=0;k<6;k++){vec3 q=uLF[k].xyz-p;float d2=dot(q,q);li+=uCF[k]*uLF[k].w/(5.+d2)*.075;}
         float e=exp(-d*dt);soma+=tr*(1.-e)*li;tr*=e;}
       // perspectiva aérea ao longe

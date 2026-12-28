@@ -1,0 +1,38 @@
+// Arranque: escolhe a qualidade, monta o mundo em etapas, liga o menu e o laço.
+'use strict';
+(async () => {
+  const $ = i => document.getElementById(i), espera = () => new Promise(r => setTimeout(r, 0)), diz = (t, p) => { $('carga').textContent = t; $('barraCarga').style.transform = `scaleX(${p})`; }, guarda = { le: k => { try { return localStorage.getItem(k); } catch { return null; } }, poe: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } } };
+  const celular = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches, par = new URLSearchParams(location.search), falha = t => { $('carga').textContent = t; $('barraCarga').parentElement.hidden = true; };
+  const qn = par.get('q') || guarda.le('vale.q') || (celular ? 'baixa' : 'media'); J.q = { ...(QUALIDADES[qn] || QUALIDADES.media) };
+  const tela = $('tela'); let R; try { R = new THREE.WebGLRenderer({ canvas: tela, antialias: false, powerPreference: 'high-performance' }); } catch { return falha('Este navegador não liberou o WebGL 2, que o jogo usa para desenhar. Ative a aceleração de hardware ou abra em outro navegador.'); }
+  if (!R.extensions.has('EXT_color_buffer_float') && !R.extensions.has('EXT_color_buffer_half_float')) return falha('A placa de vídeo não aceita imagens HDR, necessárias para a iluminação do jogo.');
+  J.R = R; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NoToneMapping; R.outputColorSpace = THREE.LinearSRGBColorSpace; if (!par.has('dbg')) R.debug.checkShaderErrors = false;
+  else R.debug.onShaderError = (gl, p, v, f) => { for (const s of [v, f]) { const l = gl.getShaderInfoLog(s); if (l && /ERROR/.test(l)) { const n = +(l.match(/ERROR: \d+:(\d+)/) || [])[1]; console.error('SHADER', l.slice(0, 500), gl.getShaderSource(s).split('\n').slice(n - 2, n + 1).join('\n').slice(0, 1200)); } } };
+  try {
+    diz('Moldando pedra, couro e escama', .05); await espera(); J.iniciaUniformes(); const fs = J.criaTexturas(R); for (let i = 0; i < fs.length; i++) { fs[i](); diz('Moldando pedra, couro e escama', .05 + .3 * i / fs.length); await espera(); } U.uRuido.value = J.tex.ruido; U.uRuido3.value = J.tex.ruido3;
+    diz('Erguendo as montanhas', .4); await espera(); J.fogo = { derretido: () => false, acende() {} }; T.gera(); const cena = J.cena = new THREE.Scene(), cenaP = new THREE.Scene(); J.cam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, .12, 2600); J.cam.position.set(0, 60, 300); J.cam.updateMatrixWorld();
+    J.ceu.inicia(cena, R); J.iniciaTerreno(cena, R); J.criaPos(R, cena, J.cam); J.criaParticulas(cenaP); diz('Assentando a muralha, bloco por bloco', .55); await espera(); J.criaFisica(cena); J.criaCastelo(cena); J.criaNatureza(cena);
+    diz('Acordando o dragão', .7); await espera(); J.criaDragao(cena); diz('Formando as fileiras', .85); await espera(); J.criaCerco(cena); J.criaExercito(cena); J.iniciaEntrada(tela); J.iniciaHud(); J.criaJogo(R, cena, cenaP); J.jogo.monta();
+  } catch (e) { console.error(e); return falha('O jogo não conseguiu montar o cenário neste aparelho. Tente a qualidade baixa: abra a página com ?q=baixa no fim do endereço.'); }
+
+  // ---------- resolução dinâmica ----------
+  let esc = 1, soma = 0, nq = 0, tR = 0; const redim = () => { const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight), d = Math.min(devicePixelRatio || 1, 2), k = Math.min(d, Math.sqrt(J.q.mp * 1e6 / (w * h))) * esc, W = Math.round(w * k / 2) * 2, H = Math.round(h * k / 2) * 2; R.setSize(W, H, false); J.pos.tamanho(W, H); J.cam.aspect = w / h; J.cam.updateProjectionMatrix(); }; addEventListener('resize', redim); redim();
+  const mede = dt => { soma += dt; nq++; tR += dt; if (tR < 2.2) return; const m = soma / nq * 1000; soma = nq = tR = 0; const a = esc; if (m > 23) esc = Math.max(.5, esc - (m > 34 ? .2 : .1)); else if (m < 14.5) esc = Math.min(1, esc + .08); if (Math.abs(a - esc) > .01) redim(); }; J.escala = () => esc;
+
+  // ---------- menu ----------
+  const op = { momento: 'entardecer', aparelho: guarda.le('vale.ap') || (celular ? 'celular' : 'computador') }, HORA = { entardecer: [.02, 0], tempestade: [.60, .95], amanhecer: [.955, .0] }, grupo = (id, val, f) => { const g = $(id), b = [...g.querySelectorAll('button')], m = v => b.forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)); m(val); b.forEach(x => x.addEventListener('click', () => { m(x.dataset.v); f(x.dataset.v); })); };
+  const cenario = v => { const [h, c] = HORA[v]; op.momento = v; J.ceu.hora = h; J.ceu.chuvaAlvo = c; J.ceu.chuva = c * .7; U.uMolhado.value = c ? .75 : .06; J.ceu.nuv = .3 + .7 * c; J.ceu.trocaClima = 80; J.ceu.atualiza(0, true); }; const aparelho = v => { op.aparelho = v; guarda.poe('vale.ap', v); J.ent.usaToque(v === 'celular'); $('dica').textContent = v === 'celular' ? 'Vire o aparelho na horizontal. Dedo esquerdo guia, dedo direito mira.' : 'O mouse guia o voo. Esc pausa.'; };
+  grupo('gMomento', op.momento, cenario); grupo('gAparelho', op.aparelho, aparelho); grupo('gQual', J.q.nome, v => { guarda.poe('vale.q', v); if (v !== J.q.nome) { $('dica').textContent = 'Recarregando com a qualidade ' + v + '.'; setTimeout(() => location.reload(), 60); } }); aparelho(op.aparelho); cenario(op.momento);
+  const tb = document.body, abre = () => { J.iniciaSom(); if (op.aparelho === 'computador') J.ent.captura(); };
+  J.menu = {
+    pausa: v => { tb.classList.toggle('pausa', v); if (v) $('bContinua').focus({ preventScroll: true }); },
+    fim: (v, t) => { J.jogo.ativo = false; J.ent.solta(); try { document.exitPointerLock(); } catch { /* sem captura */ } $('fimT').textContent = v ? 'Vitória' : 'Derrota'; $('fimP').textContent = t; $('fimN').textContent = `${J.exercito.mortos} inimigos abatidos, ${J.castelo.caidos || 0} blocos da muralha no chão, ${J.fogo.queimado} focos de incêndio.`; $('bVolta').textContent = v ? 'Continuar no vale' : 'Voltar à colina'; tb.classList.add('fim'); },
+  };
+  $('bJoga').addEventListener('click', () => { abre(); tb.classList.remove('menu'); const [h, c] = HORA[op.momento]; J.jogo.comeca(h, c); if (op.aparelho === 'celular') { const e = document.documentElement; try { const p = e.requestFullscreen && e.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch { /* sem tela cheia */ } } });
+  $('bContinua').addEventListener('click', () => { abre(); J.jogo.pausa(); }); const nova = () => { tb.classList.remove('fim', 'pausa'); J.jogo.novaBatalha(); abre(); const [h, c] = HORA[op.momento]; J.jogo.comeca(h, c); }; $('bNova').addEventListener('click', nova); $('bNova2').addEventListener('click', nova);
+  $('bVolta').addEventListener('click', () => { tb.classList.remove('fim'); abre(); if (J.jogo.estado === 'vitoria') { J.jogo.ativo = true; } else J.jogo.volta(); }); $('bPausa').addEventListener('click', () => J.jogo.pausa());
+
+  // ---------- laço ----------
+  let ant = 0, primeiro = true; const quadro = t => { requestAnimationFrame(quadro); if (J.manual) return; const real = Math.min(.25, (t - ant) / 1000 || .016); ant = t; const G = J.jogo; if (tb.classList.contains('pausa')) return; const dt = Math.min(real, .05); try { G.passo(dt); G.desenha(); } catch (e) { if (!J.erro) { J.erro = e; console.error(e); } } if (!document.hidden) mede(real); if (primeiro) { primeiro = false; tb.classList.remove('carregando'); tb.classList.add('menu'); } };
+  J.cenario = cenario; diz('Acendendo as tochas', .95); await espera(); J.manual = par.has('manual'); if (J.manual) { tb.classList.remove('carregando'); tb.classList.add('menu'); } requestAnimationFrame(quadro); window.PRONTO = true;
+})();

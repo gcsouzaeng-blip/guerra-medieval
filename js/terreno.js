@@ -48,6 +48,7 @@ J.iniciaTerreno = function (cena, R) {
   const alvo = (n, f) => new THREE.WebGLRenderTarget(n, n, { depthBuffer: false, format: f, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   const M = T.marca = alvo(J.q.marca, THREE.RGBAFormat), D = T.deform = alvo(J.q.marca * 2, THREE.RedFormat); U.uMarca.value = M.texture; U.uDeform.value = D.texture;
   J.passoCheio(M, 'out vec4 o;void main(){o=vec4(0.);}'); J.passoCheio(D, `out vec4 o;void main(){o=vec4(${NEUTRO.toFixed(5)});}`);
+  T.limpa = () => { fm.length = fd.length = 0; J.passoCheio(M, 'out vec4 o;void main(){o=vec4(0.);}'); J.passoCheio(D, `out vec4 o;void main(){o=vec4(${NEUTRO.toFixed(5)});}`); };
   const MAX = 160, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const A = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4); A.setUsage(THREE.DynamicDrawUsage); B.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aA', A); g.setAttribute('aB', B);
   const vs = `attribute vec4 aA,aB;varying vec2 v;varying vec4 b;void main(){v=position.xy;b=aB;float c=cos(aA.w),s=sin(aA.w);vec2 p=mat2(c,-s,s,c)*position.xy*aA.z+aA.xy;p=(p-vec2(0.,${ARZ}.))/${ARENA / 2}.;gl_Position=vec4(p,0.,1.);}`;

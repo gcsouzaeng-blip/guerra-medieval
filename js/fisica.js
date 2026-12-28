@@ -17,6 +17,7 @@ J.criaFisica = function (cena) {
     const t = F.tipos[k]; let c; if (t.lista.length < t.n) { c = { i: t.lista.length, t }; t.lista.push(c); F.corpos.push(c); } else { c = t.lista[t.prox]; t.prox = (t.prox + 1) % t.n; if (c.dorme && c.cel >= 0) J.castelo && J.castelo.tiraEntulho(c); }
     c.x = x; c.y = y; c.z = z; c.vx = vx; c.vy = vy; c.vz = vz; c.q = q ? q.clone() : _q().setFromAxisAngle(ax.set(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(), Math.random() * 6); c.s = _v(sx, sy, sz); c.r = t.raio * (t.forma === 0 ? Math.min(sx, sy, sz) : 1); const g = Math.min(9, Math.hypot(vx, vy, vz) * .55 + 1) * (t.forma ? 1 : .5); c.wx = entre(-g, g); c.wy = entre(-g, g); c.wz = entre(-g, g); c.dorme = false; c.par = 0; c.cel = -1; c.vida = 0; t.s[c.i * 2] = Math.random(); t.s[c.i * 2 + 1] = queima; t.m.geometry.attributes.aS.needsUpdate = true; t.sujo = true; return c;
   };
+  F.limpa = () => { for (const k in F.tipos) { const t = F.tipos[k]; t.lista.length = 0; t.prox = 0; t.m.count = 0; } F.corpos.length = 0; };
   F.passo = dt => {
     for (const k in F.tipos) {
       const t = F.tipos[k]; let mud = t.sujo; for (const c of t.lista) {
