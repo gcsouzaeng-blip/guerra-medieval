@@ -13,9 +13,9 @@ J.criaDragao = function (cena, rival = false) {
   // com o cavaleiro a pé, a parte do dragão colada na câmera some em pontilhado
   const SOME = 'if(uSome>0.){float ds=length(cameraPosition-vPW);if(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=smoothstep(uSome*.45,uSome,ds))discard;}';
   const corpoDef = {
-    nome: 'dragaoCorpo', uni, preen: 1.15, rim: 1.25, vsPars: 'attribute vec4 aDados,aMat;varying vec4 vD,vMt;uniform sampler2D tEs;',
+    nome: 'dragaoCorpo', uni, preen: 1.15, rim: 1.25, vsPars: 'attribute vec4 aDados,aMat;varying vec4 vD,vMt;uniform sampler2D tEs;uniform float uNegro;',
     // deslocamento real das placas de escama
-    vsNormal: 'vD=aDados;vMt=aMat;', vs: 'vec3 wv=pow(abs(normal),vec3(5.));wv/=wv.x+wv.y+wv.z;vec3 pe=position*mix(.52,.30,aDados.w);float dh=textureLod(tEs,pe.zy,2.).a*wv.x+textureLod(tEs,pe.xz,2.).a*wv.y+textureLod(tEs,pe.xy,2.).a*wv.z;transformed+=normal*(dh-.3)*mix(.022,.070,aDados.w)*(1.-aMat.x)*(1.-aMat.y)*(1.-aMat.z)*(1.-aMat.w);',
+    vsNormal: 'vD=aDados;vMt=aMat;', vs: '/* respiração: o tórax enche e esvazia */{float rp=smoothstep(-2.2,-.6,position.z)*smoothstep(3.6,2.2,position.z)*smoothstep(1.7,2.7,position.y);transformed+=normal*rp*(.5+.5*sin(uT*1.25+uNegro*2.))*.055*(1.-aMat.x)*(1.-aMat.w);}vec3 wv=pow(abs(normal),vec3(5.));wv/=wv.x+wv.y+wv.z;vec3 pe=position*mix(.52,.30,aDados.w);float dh=textureLod(tEs,pe.zy,2.).a*wv.x+textureLod(tEs,pe.xz,2.).a*wv.y+textureLod(tEs,pe.xy,2.).a*wv.z;transformed+=normal*(dh-.3)*mix(.022,.070,aDados.w)*(1.-aMat.x)*(1.-aMat.y)*(1.-aMat.z)*(1.-aMat.w);',
     fsPars: 'varying vec4 vD,vMt;uniform sampler2D tEs,tEsN,tMe,tMeN;uniform float uFerida,uLama,uBrilho,uNegro,uSome;uniform vec4 uLuz;' + CIC,
     fs: SOME + /* glsl */`
       vec3 nr=normalize(vNR),w=pesoTri(nr);vec4 r1=texture2D(uRuido,vPR.zy*.17+vPR.x*.09),r2=texture2D(uRuido,vPR.zy*.9+vPR.x*.5);
@@ -39,6 +39,8 @@ J.criaDragao = function (cena, rival = false) {
       // brilho do fogo subindo pela garganta
       emi=vec3(1.,.20,.03)*uBrilho*uFogoG*(vMt.z*5.+ven*smoothstep(3.,6.8,vPR.z)*smoothstep(.62,.95,1.-bv+.2*r2.x)*1.4)+uNegro*vec3(1.,.17,.02)*uFogoG*smoothstep(.30,.10,e.a)*smoothstep(.50,.72,r1.x)*(1.-vMt.x)*(1.-vMt.y)*(1.-vMt.w)*(.35+.25*sin(uT*1.7+vPR.z*2.))*(1.+1.6*uNoite);
       vec3 Nr=normalize(nr+dn);vec3 T0=normalize(nw);nw=normalize(T0+(Nr-nr)*1.05*vec3(1.));alb=a;rug=ru;met=me_;oc=cv*mix(.25,1.,vD.y);oe=oc;molha(alb,rug,nw,.55*(1.-f));
+      // iridescência: película fina sobre a queratina; a cor muda com o ângulo de visada
+      {float nv=max(0.,dot(nw,Vw)),fi=pow(1.-nv,2.);vec3 pal=.5+.5*cos(6.2832*(fi*1.25+e.a*.55+r1.x*.4+vec3(0.,.33,.67)));emi+=pal*fi*(uCeuCor*.55+uSolCor*.10)*mix(.10,.20,uNegro)*oc*(1.-f)*(1.-os)*(1.-ven)*(1.-lm)*(1.-vMt.y)*(1.-vMt.z);}
       // a pele negra se destaca pelo contorno que recebe do céu, mais forte à noite
       if(uNegro>.5){float bo=1.-max(0.,dot(nw,Vw));emi+=mix(uNevoaCor,uCeuCor,.5)*oc*(.010+.30*bo*bo*bo+uNoite*(.12+1.1*bo*bo))*(.55+.9*e.a);}`,
   };
@@ -77,6 +79,8 @@ J.criaDragao = function (cena, rival = false) {
     // cabresto mágico no focinho
     const h = new THREE.Mesh(new THREE.TorusGeometry(.33, .017, 6, 40), m.material.clone()); h.material.uniforms = m.material.uniforms; const cg = h.geometry, at = new Float32Array(cg.attributes.position.count); for (let i = 0; i < at.length; i++) at[i] = cg.attributes.uv.getX(i); cg.setAttribute('aT', new THREE.BufferAttribute(at, 1)); h.material.vertexShader = 'attribute float aT;varying float t;void main(){t=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'; h.position.set(0, -.27, 1.03); h.scale.set(1, 1.05, 1); h.rotation.x = .2; B.cabeca.add(h); D.cabresto = h; }
 
+  // fumaça das narinas na expiração, no mesmo compasso do tórax
+  { const pn = _v(); D.respira = (dt, vx = 0, vy = 0, vz = 0) => { if (D.vida <= 0 || Math.cos(J.t * 1.25 + (rival ? 0 : 2)) > -.25 || Math.random() > dt * 22) return; D.fuc.getWorldPosition(pn); if (pn.distanceToSquared(J.cam.position) > 85 * 85) return; const s = Math.random() < .5 ? .16 : -.16; J.part.solta(FUMACA, pn.x + s, pn.y + .12, pn.z, vx * .6 + entre(-.3, .3), vy * .6 + entre(.5, 1.1), vz * .6 + entre(-.3, .3), entre(.9, 1.5), .13, entre(.6, 1), .32); }; }
   // ---------- pose ----------
   const E = new THREE.Euler(), qa = _q(), qb = _q(); const gira = (n, x, y, z, ordem = 'YXZ') => { E.set(x, y, z, ordem); B[n].quaternion.setFromEuler(E); };
   const pernas = D.pernas = [['f', 'E', 1], ['f', 'D', -1], ['t', 'E', 1], ['t', 'D', -1]].map(([t, l, s], i) => { const o = [0, 1, 2, 3].map(k => B[t + k + l]), bp = k => { const d = OSSOS.dragao.find(q => q.nome === t + k + l).p; return _v(...d); }, b = [0, 1, 2, 3].map(bp); return { t, l, s, i, o, b, L1: b[0].distanceTo(b[1]), L2: b[1].distanceTo(b[2]), casa: b[3].clone().setY(0), d3: b[2].clone().sub(b[3]), pe: _v(), de: _v(), para: _v(), norma: _v(0, 1, 0), k: 1, noAr: false, afunda: 0 }; });

@@ -2,9 +2,9 @@
 
 ![Dragão negro em um campo de batalha ao entardecer, com o cavaleiro na sela](docs/imagens/capa.jpg)
 
-Jogo 3D de guerra medieval em terceira pessoa que roda no navegador. Você monta um dragão negro, voa por um vale tomado pela névoa, queima as máquinas de cerco, duela no ar com um dragão vermelho, derruba a muralha do castelo bloco por bloco e termina a pé, com a espada na mão, enquanto o dragão luta ao seu lado.
+Jogo 3D de guerra medieval em terceira pessoa que roda no navegador. Você monta um dragão negro, voa por um vale tomado pela névoa, queima as máquinas de cerco, duela no ar com um dragão vermelho, afunda a frota inimiga no fiorde, derruba a muralha do castelo bloco por bloco e termina a pé, com a espada na mão, enquanto o dragão luta ao seu lado.
 
-Não há modelos, texturas nem sons baixados. O dragão e os soldados foram esculpidos por código, as texturas nascem na placa de vídeo quando a página abre e o som é sintetizado na hora. A única biblioteca usada é o three.js.
+Não há modelos, texturas nem sons baixados. O dragão e os soldados foram esculpidos por código, as texturas nascem na placa de vídeo quando a página abre e o som é sintetizado na hora. Os navios vêm do Mar de Ferro, outro jogo do mesmo autor, convertidos por uma ferramenta deste repositório. A única biblioteca usada é o three.js.
 
 **Conteúdo**
 
@@ -15,6 +15,7 @@ Não há modelos, texturas nem sons baixados. O dragão e os soldados foram escu
 - [Mecânica de voo](#mecânica-de-voo)
 - [Duelo no ar](#duelo-no-ar)
 - [Combate no chão](#combate-no-chão)
+- [Como as tropas pensam](#como-as-tropas-pensam)
 - [Sistema de dano](#sistema-de-dano)
 - [Mundo que reage](#mundo-que-reage)
 - [Como o jogo é feito](#como-o-jogo-é-feito)
@@ -31,6 +32,9 @@ Todas saíram do próprio jogo, na qualidade alta.
 | ![Dragão visto de trás em voo sobre a linha inimiga](docs/imagens/voo.jpg) Voo sobre a linha inimiga ao entardecer | ![Dragão cuspindo fogo à noite sobre soldados](docs/imagens/fogo.jpg) Fogo na noite de chuva, refletido no chão molhado |
 | ![Dois dragões trocando fogo no ar](docs/imagens/duelo.jpg) Duelo com o dragão vermelho | ![Dragão atacando a muralha rompida do castelo](docs/imagens/castelo.jpg) Muralha rompida, com blocos caindo |
 | ![Soldados azuis e vermelhos se chocando no campo](docs/imagens/tropas.jpg) Choque das duas linhas | ![Cavaleiro a pé enfrentando soldados com o dragão ao lado](docs/imagens/ape.jpg) Combate a pé com o dragão no flanco |
+| ![Galeão de velas vermelhas navegando no fiorde, refletido na água](docs/imagens/fiorde.jpg) Galeão inimigo no fiorde, com reflexo na água | ![Navio em brasa à noite, com o fogo refletido no mar](docs/imagens/navio.jpg) Navio queimando até a linha d'água |
+| ![Vila de casas de enxaimel à beira da baía, com navios ao fundo](docs/imagens/vila.jpg) Vila do porto, com traçado gerado a cada versão do mapa | ![Soldados vermelhos com escudos e piques erguidos](docs/imagens/escudos.jpg) Pelotão inimigo erguendo escudos e piques ao ver o dragão |
+| ![Fachada de casa à noite com janelas acesas mostrando o interior](docs/imagens/janela.jpg) Janelas com cômodo falso, sem geometria atrás do vidro | |
 | ![Menu inicial com as opções da batalha](docs/imagens/menu.jpg) Menu | ![Jogo em um celular na horizontal com botões na tela](docs/imagens/celular.jpg) Celular, qualidade baixa |
 
 ## Como jogar
@@ -70,8 +74,35 @@ O jogo mede o tempo de cada quadro e diminui a resolução sozinho quando a plac
 2. **Vencer o dragão vermelho.** Ele desce das montanhas quando restam três catapultas, quando a muralha começa a ceder ou depois de quatro minutos.
 3. **Romper a muralha.** São necessários 26 blocos derrubados, em qualquer trecho dela ou no portal. Cada portão destruído vale por sete.
 4. **Derrotar o senhor do castelo**, que espera no pátio.
+5. **Afundar a frota inimiga.** Um galeão, um brigue e duas chalupas de velas vermelhas patrulham o fiorde, a leste do campo.
 
 A ordem é livre, mas o cerco fica mais fácil sem as catapultas atirando.
+
+### O mapa
+
+| Lugar | Onde fica | O que há |
+|---|---|---|
+| Campo de batalha | centro do vale | as duas linhas, os arqueiros e as estacas |
+| Castelo | norte | muralha, torres com balistas, pátio e o senhor do castelo |
+| Acampamento inimigo | entre o campo e o castelo | tendas, carroças, catapultas e a reserva |
+| Rio congelado | corta o vale de oeste a leste | gelo que derrete com o fogo |
+| Vila do porto | leste, na margem da baía | casas de enxaimel, armazéns, cais, poço e uma guarnição inimiga |
+| Fiorde | leste, depois da vila | a frota inimiga e dois navios seus |
+
+O relevo das montanhas passa por uma erosão simulada quando a página abre, e o traçado da vila é sorteado por regras de encaixe. Os dois usam sementes fixas, então o mapa é o mesmo em toda partida.
+
+### A frota
+
+| Navio | Vida | Canhões por bordo | Comportamento |
+|---|---|---|---|
+| Galeão | 900 | 13 | lento, o que mais aguenta e o que mais demora a recarregar |
+| Brigue | 520 | 7 | intermediário |
+| Chalupa | 300 | 4 | rápida e frágil |
+
+- **Bordadas.** Os navios atiram de través, um bordo por vez, contra o dragão, contra os navios do outro lado e, quando a linha de frente fica ao alcance, contra as tropas em terra. A bala fere o dragão, derruba soldados e abre crateras.
+- **Fogo.** O sopro aquece o casco e as velas. O navio pega fogo, as velas queimam de baixo para cima, os mastros caem um a um e o casco afunda.
+- **Seus navios.** Um brigue e uma chalupa de velas claras entram pelo canal e trocam tiros com a frota. As balas deles também ferem o dragão vermelho.
+- **Sem pouso.** No fiorde o dragão voa rente à água, mas não pousa. Mastros e cascos são obstáculos de verdade.
 
 ### Horas e dificuldade
 
@@ -91,6 +122,7 @@ O melhor tempo de cada dificuldade fica guardado no navegador.
 | Marca sobre o pelotão | círculo azul | triângulo vermelho |
 | Mira ao apontar | vira um círculo azul | fica vermelha |
 | Dragão | negro | vermelho |
+| Navios | velas claras | velas vermelhas |
 
 De perto a cor é de tecido gasto. De longe e à noite ela ganha força, para ler o campo do alto. As formas também são diferentes, para quem não distingue bem as cores.
 
@@ -101,6 +133,8 @@ O fogo do dragão fere os dois lados. Se a mira virar um círculo azul, há gent
 Aponte para um lugar do campo e aperte **G**, ou toque em **Tropas** no celular. Uma trompa soa, e os pelotões azuis marcham até lá, com os arqueiros atrás. Apontando para o céu, eles se reúnem em você. A ordem também devolve a coragem de quem estava fugindo.
 
 Se a muralha ainda estiver de pé, as tropas param diante dela e esperam a brecha.
+
+Um pelotão que recebeu ordem sua obedece até o fim da batalha. Os outros decidem sozinhos, como descrito em [Como as tropas pensam](#como-as-tropas-pensam).
 
 ## Controles
 
@@ -184,11 +218,33 @@ O comportamento do dragão vermelho está em `js/rival.js`. Ele tem 300 pontos d
 
 **O senhor do castelo** tem 420 pontos de vida, apara parte dos golpes de espada e resiste ao fogo, que tira só 30% do normal. Os golpes dele atravessam parte do bloqueio, então role.
 
+## Como as tropas pensam
+
+Cada soldado decide por si duas ou três vezes por segundo, e cada pelotão decide em conjunto a cada meio segundo. O código está em `pensa` e `tatica`, em `js/exercito.js`.
+
+| Situação | O que o pelotão faz |
+|---|---|
+| Dragão no ar vindo na direção dele | a infantaria ergue os escudos acima da cabeça, os lanceiros apontam os piques para o céu |
+| Fogo caindo sobre a tropa | a formação se abre por alguns segundos, para a chama pegar menos gente |
+| Pelotão adversário a menos de 70 m | carrega, com uma trompa; pelotões vizinhos entram pelos flancos |
+| Dragão pousado por perto | o pelotão inteiro converge sobre ele |
+| Infantaria inimiga chegando nos arqueiros | os arqueiros recuam e continuam atirando |
+| Capitão morto | todos os soldados do pelotão perdem coragem de uma vez |
+
+- **Escudo erguido** segura cerca de meio segundo de chama. Passada rápida não incendeia a primeira fila, sopro contínuo sim.
+- **Piques erguidos** ferem o dragão que passa a menos de sete metros de altura sobre eles.
+- **Rasante.** Quem está na linha do voo se joga para o lado. Os mais corajosos e os capitães ficam.
+- **Salvas.** Os arqueiros de um pelotão atiram juntos, com meio segundo de espalhamento, e miram à frente do dragão conforme a velocidade dele.
+- **Aparo.** Soldados com escudo aparam cerca de um terço dos golpes que vêm de frente.
+- **Chão em chamas.** Soldados contornam a grama queimando em vez de atravessar.
+- **Capitães.** Cada pelotão de infantaria tem um, mais alto, com elmo de latão e mais vida. Derrubá-lo é o jeito mais rápido de fazer o pelotão fugir.
+- **Guarnição do porto.** Um pelotão inimigo guarda a entrada da vila e só sai dali se alguém chegar perto.
+
 ## Sistema de dano
 
 | Barra | O que tira | O que devolve |
 |---|---|---|
-| Dragão | flechas, lanças, virotes, pedras de catapulta, fogo do rival, colisões | morder e abater inimigos, ou descansar no chão |
+| Dragão | flechas, lanças, piques erguidos, virotes, pedras de catapulta, balas de canhão, fogo do rival, colisões | morder e abater inimigos, ou descansar no chão |
 | Asas | flechas, virotes e fogo que acertam a membrana | tempo sem levar dano, no ar até 70% e no chão até o fim |
 | Fogo | cada segundo de sopro | tempo sem soprar |
 | Fôlego | subir, bater asas, rajada, investida | planar, mergulhar, andar |
@@ -196,7 +252,7 @@ O comportamento do dragão vermelho está em `js/rival.js`. Ele tem 300 pontos d
 
 - **Por parte do corpo.** Golpe na asa rasga a membrana e tira pouca vida. Golpe na cabeça tira 30% a mais.
 - **Escudo.** Bloquear de frente deixa passar 6% dos golpes comuns e 30% dos pesados. Pelas costas não protege.
-- **Moral.** Soldados que veem companheiros morrer, ouvem o rugido ou são cercados pelo fogo fogem.
+- **Moral.** Soldados que veem companheiros morrer, perdem o capitão, ouvem o rugido ou são cercados pelo fogo fogem.
 - **Marcas visíveis.** Sangue, feridas, lama e rasgos aparecem no dragão e na armadura conforme o dano.
 - **Derrota.** A batalha acaba se o dragão ou o cavaleiro cair. Dá para voltar à colina e continuar a mesma batalha.
 
@@ -207,12 +263,15 @@ O comportamento do dragão vermelho está em `js/rival.js`. Ele tem 300 pontos d
 - **Solo.** Patas, botas, pousos e explosões deixam marcas com relevo de verdade.
 - **Alvenaria.** O castelo tem 3.962 blocos, cada um com resistência própria. Bloco sem apoio cai, vira entulho e serve de rampa.
 - **Madeira.** Catapultas, balistas, tendas, carroças e telhados pegam fogo e desabam.
+- **Vila.** Casas, armazéns, cais e poço queimam e viram tábuas soltas. As janelas se acendem à noite.
+- **Navios.** Casco e velas aquecem, pegam fogo, perdem os mastros e afundam. Molhados pela chuva, demoram mais a acender.
+- **Mar.** Reflete céu, montanhas e navios, mostra o fundo raso com a luz ondulando e marca a esteira de cada casco.
 - **Clima.** A chuva vai e volta durante a batalha. Molha armaduras e escamas, faz poças e apaga o fogo mais cedo.
 - **Destroços.** Pedras, tábuas, escudos, elmos e armas caem, quicam e param como corpos rígidos.
 
 ## Como o jogo é feito
 
-Cerca de 1.500 linhas densas de JavaScript, sem compilador nem etapa de montagem. O navegador lê os arquivos na ordem em que aparecem em `index.html`.
+Cerca de 1.950 linhas densas de JavaScript, sem compilador nem etapa de montagem. O navegador lê os arquivos na ordem em que aparecem em `index.html`.
 
 ### Caminho de um quadro
 
@@ -224,8 +283,9 @@ flowchart TD
   D --> E[Exército e máquinas de cerco]
   E --> F[Castelo, destroços, fogo e partículas]
   F --> G[Sombras e marcas no solo]
-  G --> H[Cena em HDR]
-  H --> I[Oclusão, névoa, desfoque, rastro e brilho]
+  G --> R[Reflexo do mar, com a câmera espelhada]
+  R --> H[Cena em HDR]
+  H --> I[Oclusão, névoa, raios de sol, desfoque, rastro e brilho]
   I --> J[Tela e interface]
 ```
 
@@ -233,16 +293,32 @@ flowchart TD
 
 | Técnica | Como aparece | Arquivo |
 |---|---|---|
+| Procedural noise | texturas, relevo, nuvens, ondas e veios de madeira saem de ruído gerado na hora | `js/texturas.js`, `js/base.js`, `js/terreno.js` |
 | Displacement | solo deformado por patas, pousos e explosões; escamas com relevo real | `js/terreno.js`, `js/dragao.js` |
-| Normal mapping | escamas, pedra, lama, metal amassado | `js/texturas.js`, `js/dragao.js` |
-| Roughness | chuva alisa armadura e lama, queimado fica fosco | `js/materiais.js`, `js/terreno.js` |
+| Normal mapping | escamas, pedra, lama, metal amassado, tábuas do casco | `js/texturas.js`, `js/dragao.js` |
+| Roughness map | chuva alisa armadura e lama, queimado fica fosco, casco molhado na linha d'água | `js/materiais.js`, `js/terreno.js` |
 | Ambient occlusion | frestas da muralha, dobras do corpo | `js/pos.js` |
-| Soft shadows | sombras de borda suave do sol e da lua | `js/materiais.js`, `js/ceu.js` |
-| Subsurface scattering | sol atravessando a membrana das asas | `js/dragao.js` |
-| Volumetric fog | névoa rente ao vale, com feixes de luz e brilho do fogo | `js/pos.js` |
+| Soft directional shadows | sombras de borda suave do sol e da lua, mais largas longe de quem as projeta | `js/materiais.js`, `js/ceu.js` |
+| Subsurface scattering | sol atravessando a membrana das asas, as velas e os estandartes | `js/dragao.js`, `js/navios.js` |
+| Planar reflection | o mar reflete navios, montanhas, céu e fogo, com uma segunda câmera espelhada | `js/agua.js` |
+| Water caustics | luz ondulando no fundo raso e na parte submersa dos cascos | `js/agua.js`, `js/navios.js` |
+| Fresnel rim light | contorno claro em dragões, soldados e navios contra a luz; água mais espelhada em ângulo raso | `js/materiais.js`, `js/agua.js` |
+| Volumetric fog | névoa rente ao vale, com sombra do sol e brilho do fogo | `js/pos.js` |
+| Emissive bloom | fogo, brasas, janelas acesas, lanternas dos navios e rédeas mágicas | `js/pos.js` |
+| ACES filmic tone mapping | a imagem em HDR é comprimida pela curva ACES antes de ir para a tela | `js/pos.js` |
+| Hydraulic erosion | 76 mil gotas simuladas cavam sulcos e depositam sedimento nas montanhas ao abrir a página | `js/terreno.js` |
+| Geometric clipmaps | o terreno é desenhado em anéis, finos perto da câmera e grossos ao longe | `js/terreno.js` |
+| Texture splatting | grama, lama, rocha, neve, praia e chão batido misturados por um mapa de pesos | `js/terreno.js` |
+| Rayleigh scattering | azul do céu e vermelho do horizonte calculados pelo espalhamento de Rayleigh e de Mie | `js/ceu.js` |
+| Image-based lighting | o céu vira mapa de ambiente a cada quatro segundos e ilumina metal, água e escamas | `js/ceu.js`, `js/materiais.js` |
+| Crepuscular rays | feixes de sol cortados por montanhas, velas e asas | `js/pos.js` |
+| Wingtip vortices | fitas de vapor nas pontas das asas em curvas fechadas e mergulhos | `js/efeitos.js` |
+| Shock diamonds | anéis claros em sequência no núcleo do jato de fogo, junto à boca | `js/efeitos.js` |
+| Wave function collapse | ruas, casas, praça e cais da vila são encaixados lote a lote por regras de vizinhança | `js/vila.js` |
+| Interior mapping | cômodo com piso, teto, parede, móvel e vela atrás das janelas das casas e dos camarotes, sem geometria | `js/vila.js`, `js/cerco.js`, `js/navios.js` |
+| Quaternion rotation | orientação do dragão, soldados arremessados, destroços e mastros caindo | `js/jogo.js`, `js/exercito.js`, `js/fisica.js` |
 | Depth of field | exército distante desfocado, mais forte a pé | `js/pos.js` |
 | Motion blur | asas e câmera em voo | `js/pos.js` |
-| Bloom | fogo, brasas, sol e rédeas mágicas | `js/pos.js` |
 
 ### Decisões que seguram o desempenho
 
@@ -251,6 +327,9 @@ flowchart TD
 - **Terreno em anéis.** A malha é fina perto da câmera e grossa ao longe.
 - **Física simples de propósito.** Os destroços param de ser calculados quando entram em repouso.
 - **Resolução dinâmica.** Quando o quadro demora, a imagem diminui antes de o jogo engasgar.
+- **Navios em três níveis.** Os triângulos de cada navio estão ordenados por importância. De longe, só o começo da lista é desenhado, e o cordame some.
+- **Reflexo barato.** A imagem refletida tem metade ou 70% da resolução, não refaz as sombras e é pulada quando o mar está fora da vista. Na qualidade baixa, o mar reflete só o céu.
+- **Erosão uma vez só.** A simulação de gotas roda ao abrir a página, em cerca de meio segundo.
 
 ### Arquivos
 
@@ -262,18 +341,22 @@ flowchart TD
 | `js/dragao.js` | corpo, materiais, asas e animação do dragão |
 | `js/rival.js` | dragão vermelho e duelo |
 | `js/humano.js` | cavaleiro, senhor do castelo, capas e armaduras |
-| `js/exercito.js` | soldados, pelotões, ordens e flechas |
-| `js/cerco.js` | catapultas, balistas, tendas, estandartes e tochas |
+| `js/exercito.js` | soldados, pelotões, tática, ordens e flechas |
+| `js/cerco.js` | catapultas, balistas, tendas, estandartes, tochas e as construções da vila |
 | `js/castelo.js`, `js/fisica.js` | muralha destrutível e destroços |
-| `js/terreno.js`, `js/natureza.js` | solo, fogo, gelo, grama e árvores |
+| `js/terreno.js`, `js/natureza.js` | solo, erosão, fiorde, fogo, gelo, grama e árvores |
+| `js/vila.js` | traçado da vila e o trecho de shader das janelas com cômodo falso |
+| `js/agua.js` | mar do fiorde: ondas, reflexo, cáusticas e espuma |
+| `js/navios.js` | frota: navegação, bordadas, incêndio e naufrágio |
+| `js/efeitos.js` | rastros das asas e núcleo do jato de fogo |
 | `js/ceu.js` | hora do dia, vento, chuva e relâmpagos |
 | `js/texturas.js`, `js/materiais.js` | texturas geradas na placa e base dos materiais |
 | `js/pos.js`, `js/particulas.js` | efeitos de imagem e partículas |
 | `js/som.js` | som sintetizado |
 | `js/hud.js`, `js/entrada.js` | interface, teclado, mouse e toque |
 | `js/base.js`, `js/qualidade.js` | matemática comum e níveis de qualidade |
-| `dados/` | malhas já esculpidas |
-| `ferramentas/` | escultor que gera `dados/` |
+| `dados/` | malhas já esculpidas e navios convertidos |
+| `ferramentas/` | escultor e conversor de navios que geram `dados/` |
 | `docs/imagens/` | imagens desta página |
 
 ### Esculpir de novo
@@ -289,6 +372,18 @@ node esculpir.mjs gente
 
 Precisa de Node.js. O resultado substitui os arquivos de `dados/`.
 
+### Trazer navios do Mar de Ferro
+
+Os navios foram modelados no Mar de Ferro, outro jogo do mesmo autor. O conversor abre aquele jogo em um navegador sem janela, recolhe a geometria de cada navio, junta as peças por material, reduz os triângulos e grava `dados/navios.js`.
+
+```
+cd ferramentas
+npm install
+ERRO=.03 node navios.mjs <pasta do mar-de-ferro> galeao,brigue,chalupa
+```
+
+Precisa do Playwright instalado na máquina. `ERRO` é a tolerância da redução: quanto menor, mais triângulos. Hoje o galeão tem 38 mil, o brigue 23 mil e a chalupa 15 mil.
+
 ## Mudar o jogo
 
 | Para mudar | Onde |
@@ -300,6 +395,12 @@ Precisa de Node.js. O resultado substitui os arquivos de `dados/`.
 | Vida e agressividade do dragão vermelho | início e `R.passo`, em `js/rival.js` |
 | Dano por dificuldade | `DIF`, em `js/inicio.js` |
 | Tamanho e posição dos pelotões | `X.monta`, em `js/exercito.js` |
+| Distância de carga, alerta e salvas | `tatica`, em `js/exercito.js` |
+| Navios de cada lado e suas rotas | `N.monta`, em `js/navios.js` |
+| Vida, velocidade e fogo de cada tipo de navio | `FICHA`, em `js/navios.js` |
+| Lugar e tamanho da baía | `BAIA`, em `js/terreno.js` |
+| Lugar da vila, tamanho do lote e peso de cada peça | `VILA` e `novo(...)`, em `js/vila.js` |
+| Força da erosão | `T.erosao`, em `js/terreno.js` |
 | Lugar do castelo e da colina inicial | `CASTELO` e `MIRANTE`, em `js/terreno.js` |
 
 Salve o arquivo e recarregue a página. Com `?dbg` no endereço, erros de shader aparecem no console do navegador.
@@ -323,11 +424,15 @@ O que foi testado, de forma automática, em navegador sem placa de vídeo:
 - fluxo completo: vitória, nova batalha, derrota e retorno;
 - duelos com o dragão vermelho nas três dificuldades, com duração entre 45 e 100 segundos;
 - abertura direta do arquivo, sem servidor;
-- telas de computador e de celular, em pé e na horizontal.
+- telas de computador e de celular, em pé e na horizontal;
+- as três qualidades, incluindo a baixa, que desliga o reflexo do mar e os raios de sol;
+- fiorde, frota, vila e tática das tropas conferidos por fotos tiradas do próprio jogo.
 
 Limites conhecidos:
 
-- A taxa de quadros em placas de vídeo reais ainda não foi medida. As regras custam cerca de 1 ms por quadro, e o resto depende da placa.
+- A taxa de quadros em placas de vídeo reais ainda não foi medida. As regras custam cerca de 1 ms por quadro, e o resto depende da placa. O reflexo do mar desenha a cena uma segunda vez quando a água está à vista.
+- É um jogo de navegador com arte gerada por código. As técnicas da tabela acima são as mesmas de jogos grandes, mas em versões enxutas, e o resultado não tem a quantidade de arte feita à mão de uma produção de estúdio.
+- O mapa é um só, maior que o da primeira versão. Não há fases separadas.
 - Não há partida em rede nem gravação no meio da batalha.
 - Controle de videogame ainda não é aceito.
 
@@ -336,4 +441,5 @@ Limites conhecidos:
 - [three.js](https://threejs.org) 0.180, licença MIT.
 - [meshoptimizer](https://github.com/zeux/meshoptimizer), licença MIT, usado só pelo escultor em `ferramentas/`.
 - Fontes [Grenze](https://fonts.google.com/specimen/Grenze) e [Grenze Gotisch](https://fonts.google.com/specimen/Grenze+Gotisch), do Google Fonts.
-- Malhas, texturas, sons e código foram feitos para este projeto.
+- Os navios vêm do Mar de Ferro, jogo do mesmo autor.
+- As demais malhas, as texturas, os sons e o código foram feitos para este projeto.
