@@ -1,0 +1,1 @@
+{ "name": "esculpir-guerra-medieval", "private": true, "type": "module", "scripts": { "esculpir": "node esculpir.mjs" }, "dependencies": { "meshoptimizer": "^0.22.0" } }
