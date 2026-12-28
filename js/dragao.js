@@ -23,8 +23,8 @@ J.criaDragao = function (cena, rival = false) {
       vec3 a=cor2(e)*mix(1.35,.70,dor*.8)*(.72+.75*r1.x);a=mix(a,a*vec3(1.35,1.9,1.5),smoothstep(3.0,.9,vPR.y)*step(vPR.z,6.)*.55);a=mix(a,a*vec3(.55,.42,.40),smoothstep(.5,.72,r1.y)*.7);float ru=en.z*.92+.05,cv=en.w*(.6+.4*smoothstep(.1,.5,e.a));float me_=0.;
       // ventre: placas largas transversais
       float eix=vPR.z*1.0+vPR.y*mix(.0,.55,smoothstep(2.2,4.,vPR.z));float pl=fract(eix*2.6);float bv=smoothstep(0.,.16,pl)*smoothstep(1.,.86,pl);float cl=vPR.y>1.9?1.:0.;vec3 av=mix(vec3(.46,.345,.195),vec3(.30,.185,.095),smoothstep(.25,.75,r1.x))*mix(vec3(.30,.13,.09),vec3(1.05),bv)*(.72+.5*r2.x);a=mix(a,av,ven*.92);dn=mix(dn,vec3(0.,0.,(smoothstep(.0,.16,pl)*smoothstep(.34,.16,pl)-smoothstep(1.,.86,pl)*smoothstep(.66,.86,pl))*.7)+(r2.xyz-.5)*.25,ven);cv=mix(cv,.4+.6*bv,ven);ru=mix(ru,.56,ven);
-      // pele negra: carvão azulado, ventre cinza de osso, brasa nas frestas
-      if(uNegro>.5){float lz=dot(a,vec3(.55,.3,.15));a=mix(mix(vec3(.010,.011,.014),vec3(.115,.120,.135),smoothstep(.02,.34,lz)),vec3(lz)*vec3(.72,.70,.66),ven*.85);}
+      // pele negra: carvão azulado, ventre escuro de tom quente, brasa nas frestas
+      if(uNegro>.5){float lz=dot(a,vec3(.55,.3,.15));a=mix(mix(vec3(.010,.011,.014),vec3(.115,.120,.135),smoothstep(.02,.34,lz)),vec3(lz)*vec3(.40,.31,.28)+vec3(.012,.006,.005),ven*.85);}
       // cicatrizes
       vec4 ci=cicatriz(vPR,r2.x);a=mix(a,vec3(.24,.115,.095),ci.y*.62);a=mix(a,vec3(.10,.018,.014),ci.x);dn=mix(dn,dn*.2,ci.y);cv*=1.-.55*ci.x;ru=mix(ru,.42,ci.y*.6);
       float fr=smoothstep(.80-uFerida*.42,.90-uFerida*.35,r1.x*.62+r2.y*.5)*step(.02,uFerida);a=mix(a,vec3(.115,.006,.004),fr*.9);ru=mix(ru,.2,fr);
@@ -35,7 +35,7 @@ J.criaDragao = function (cena, rival = false) {
       a=mix(a,vec3(.17,.030,.026)*(.6+.8*r2.x),vMt.z);ru=mix(ru,.22,vMt.z);a=mix(a,vec3(.060,.036,.022)*(.6+.9*r2.x),vMt.y);ru=mix(ru,.68,vMt.y);dn=mix(dn,(r2.xyz-.5)*.4,max(vMt.y,vMt.z));
       vec4 m=tri(tMe,vPR*.62,w),mn=tri(tMeN,vPR*.62,w);float fe=clamp(mn.w*1.25,0.,1.);float f=smoothstep(.4,.6,vMt.x);a=mix(a,mix(vec3(.30,.29,.28)*(.6+.7*r2.x),cor2(m),fe),f);me_=f*mix(1.,.1,fe);ru=mix(ru,mix(.36,.88,fe),f);dn=mix(dn,triN(tMeN,vPR*.62,nr,w,.8)-nr,f);cv=mix(cv,1.,f);
       // osso e chifre
-      float os=vMt.w;float an=sin(vD.w*150.+r2.x*5.);vec3 co=mix(vec3(.060,.048,.038),vec3(.36,.31,.225),smoothstep(.05,.85,vD.w))*(.78+.12*an+.4*(r2.x-.5));co=mix(co,vec3(.07,.012,.008),smoothstep(.5,.7,r1.y+.2*vD.w)*.5);a=mix(a,co,os);ru=mix(ru,.42+.2*r2.y,os);dn=mix(dn,vec3(0.,an*.06,an*.06),os);cv=mix(cv,vD.y,os);
+      float os=vMt.w;float an=sin(vD.w*150.+r2.x*5.);vec3 co=mix(mix(vec3(.060,.048,.038),vec3(.028,.026,.026),uNegro),mix(vec3(.36,.31,.225),vec3(.28,.25,.20),uNegro),smoothstep(mix(.05,.50,uNegro),mix(.85,1.03,uNegro),vD.w))*(.78+.12*an+.4*(r2.x-.5));co=mix(co,vec3(.07,.012,.008),smoothstep(.5,.7,r1.y+.2*vD.w)*.5);a=mix(a,co,os);ru=mix(ru,.42+.2*r2.y,os);dn=mix(dn,vec3(0.,an*.06,an*.06),os);cv=mix(cv,vD.y,os);
       // brilho do fogo subindo pela garganta
       emi=vec3(1.,.20,.03)*uBrilho*uFogoG*(vMt.z*5.+ven*smoothstep(3.,6.8,vPR.z)*smoothstep(.62,.95,1.-bv+.2*r2.x)*1.4)+uNegro*vec3(1.,.17,.02)*uFogoG*smoothstep(.30,.10,e.a)*smoothstep(.50,.72,r1.x)*(1.-vMt.x)*(1.-vMt.y)*(1.-vMt.w)*(.35+.25*sin(uT*1.7+vPR.z*2.))*(1.+1.6*uNoite);
       vec3 Nr=normalize(nr+dn);vec3 T0=normalize(nw);nw=normalize(T0+(Nr-nr)*1.05*vec3(1.));alb=a;rug=ru;met=me_;oc=cv*mix(.25,1.,vD.y);oe=oc;molha(alb,rug,nw,.55*(1.-f));

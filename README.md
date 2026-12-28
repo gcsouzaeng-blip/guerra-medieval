@@ -34,6 +34,7 @@ Todas saíram do próprio jogo, na qualidade alta.
 | ![Soldados azuis e vermelhos se chocando no campo](docs/imagens/tropas.jpg) Choque das duas linhas | ![Cavaleiro a pé enfrentando soldados com o dragão ao lado](docs/imagens/ape.jpg) Combate a pé com o dragão no flanco |
 | ![Galeão de velas vermelhas navegando no fiorde, refletido na água](docs/imagens/fiorde.jpg) Galeão inimigo no fiorde, com reflexo na água | ![Navio em brasa à noite, com o fogo refletido no mar](docs/imagens/navio.jpg) Navio queimando até a linha d'água |
 | ![Vila de casas de enxaimel à beira da baía, com navios ao fundo](docs/imagens/vila.jpg) Vila do porto, com traçado gerado a cada versão do mapa | ![Soldados vermelhos com escudos e piques erguidos](docs/imagens/escudos.jpg) Pelotão inimigo erguendo escudos e piques ao ver o dragão |
+| ![Homens de armas azul e vermelho de elmo fechado e cota de armas, com um capitão de chapéu de latão](docs/imagens/homens-de-armas.jpg) Homens de armas dos dois lados e um capitão | ![Cavaleiro de armadura de placas com a espada erguida e o dragão ao fundo](docs/imagens/cavaleiro.jpg) O cavaleiro a pé, de aço polido e saiote azul |
 | ![Fachada de casa à noite com janelas acesas mostrando o interior](docs/imagens/janela.jpg) Janelas com cômodo falso, sem geometria atrás do vidro | |
 | ![Menu inicial com as opções da batalha](docs/imagens/menu.jpg) Menu | ![Jogo em um celular na horizontal com botões na tela](docs/imagens/celular.jpg) Celular, qualidade baixa |
 
@@ -119,6 +120,8 @@ O melhor tempo de cada dificuldade fica guardado no navegador.
 |---|---|---|
 | Cor | azul | vermelho |
 | Escudo e estandarte | cruz clara | faixa preta na diagonal |
+| Cota de armas | azul, com debrum dourado e cruz clara no peito | vermelha, com debrum preto e faixa preta no peito |
+| Quem comanda | cavaleiro de aço, com capa azul | senhor do castelo, de armadura negra gravada a ouro e capa vermelha |
 | Marca sobre o pelotão | círculo azul | triângulo vermelho |
 | Mira ao apontar | vira um círculo azul | fica vermelha |
 | Dragão | negro | vermelho |
@@ -127,6 +130,13 @@ O melhor tempo de cada dificuldade fica guardado no navegador.
 De perto a cor é de tecido gasto. De longe e à noite ela ganha força, para ler o campo do alto. As formas também são diferentes, para quem não distingue bem as cores.
 
 O fogo do dragão fere os dois lados. Se a mira virar um círculo azul, há gente sua na frente.
+
+Cada tipo de soldado tem o próprio equipamento, e dá para reconhecer o tipo pela silhueta:
+
+- **Homem de armas.** Elmo fechado de topo chato, com cruz de latão, fendas para os olhos e respiros. Cota de malha nos braços e nas pernas, espaldeiras e grevas de placa, cota de armas até o joelho com a barra rasgada, cinto de tachas, espada e escudo.
+- **Lanceiro.** Chapéu de ferro de aba larga, gibão acolchoado, pique e escudo.
+- **Arqueiro.** Capuz, gibão de couro e arco longo.
+- **Capitão.** O mesmo equipamento do pelotão, com o elmo e os ombros em latão.
 
 ### Comandar as tropas
 
@@ -361,7 +371,9 @@ flowchart TD
 
 ### Esculpir de novo
 
-As malhas nascem de campos de distância: formas simples somadas e suavizadas por fórmulas, depois convertidas em triângulos. O corpo do dragão tem 46 mil triângulos, mais 32 mil em chifres, garras e espinhos.
+As malhas nascem de campos de distância: formas simples somadas e suavizadas por fórmulas, depois convertidas em triângulos. O corpo do dragão tem 46 mil triângulos, mais 36 mil em chifres, garras e espinhos. O cavaleiro tem 19 mil. Cada tipo de soldado tem três níveis de detalhe, de 2,8 mil a menos de 200 triângulos.
+
+Cada forma pode levar uma `marca`, gravada por vértice, que diz ao shader onde pintar o latão, o elmo fechado e a cota heráldica. A cruz e as fendas do elmo, o brasão, o debrum, o cinto e a filigrana da armadura negra são pintados em `js/humano.js`, nas coordenadas do corpo em repouso. Por isso a borda sai limpa mesmo com poucos triângulos, e trocar um brasão é mexer em uma função (`emblema`).
 
 ```
 cd ferramentas
@@ -396,6 +408,8 @@ Precisa do Playwright instalado na máquina. `ERRO` é a tolerância da reduçã
 | Dano por dificuldade | `DIF`, em `js/inicio.js` |
 | Tamanho e posição dos pelotões | `X.monta`, em `js/exercito.js` |
 | Distância de carga, alerta e salvas | `tatica`, em `js/exercito.js` |
+| Brasões, debrum, cinto e filigrana | `emblema` e `HUMANO_FS`, em `js/humano.js` |
+| Equipamento dos soldados e do cavaleiro | `camadas`, em `ferramentas/gente.mjs`, e esculpir de novo |
 | Navios de cada lado e suas rotas | `N.monta`, em `js/navios.js` |
 | Vida, velocidade e fogo de cada tipo de navio | `FICHA`, em `js/navios.js` |
 | Lugar e tamanho da baía | `BAIA`, em `js/terreno.js` |
@@ -442,4 +456,4 @@ Limites conhecidos:
 - [meshoptimizer](https://github.com/zeux/meshoptimizer), licença MIT, usado só pelo escultor em `ferramentas/`.
 - Fontes [Grenze](https://fonts.google.com/specimen/Grenze) e [Grenze Gotisch](https://fonts.google.com/specimen/Grenze+Gotisch), do Google Fonts.
 - Os navios vêm do Mar de Ferro, jogo do mesmo autor.
-- As demais malhas, as texturas, os sons e o código foram feitos para este projeto.
+- As demais malhas, as texturas, os sons e o código foram feitos para este projeto. A aparência das armaduras e dos dragões segue imagens de referência escolhidas pelo autor, usadas só como guia de estilo.

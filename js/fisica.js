@@ -1,15 +1,15 @@
 // Destroços: pedras, tábuas, escudos, elmos e armas como corpos rígidos simples (gravidade, quique, atrito, repouso).
 'use strict';
-const TIPOS_D = { pedra0: ['pPedra0', 0, .62], pedra1: ['pPedra1', 0, .62], pedra2: ['pPedra2', 0, .62], tabua: ['pTabua', 1, .06], escudo: ['pEscudo', 2, .1], elmo: ['pElmo', 0, .12], espada: ['pEspada', 1, .03], lanca: ['pLanca', 1, .03] };
+const TIPOS_D = { pedra0: ['pPedra0', 0, .62], pedra1: ['pPedra1', 0, .62], pedra2: ['pPedra2', 0, .62], tabua: ['pTabua', 1, .06], escudo: ['pEscudo', 2, .1], elmo: ['pElmo', 0, .12], elmoF: ['pElmoF', 0, .13], espada: ['pEspada', 1, .03], lanca: ['pLanca', 1, .03] };
 J.criaFisica = function (cena) {
   const F = J.fisica = { corpos: [], tipos: {} }, X = J.tex, tx = { tP: { value: X.alvenaria }, tPN: { value: X.alvenariaN }, tE: { value: X.entulho }, tEN: { value: X.entulhoN }, tMd: { value: X.madeira }, tMdN: { value: X.madeiraN } };
-  J.texPedra = tx; const cap = { pedra0: .3, pedra1: .3, pedra2: .3, tabua: .3, escudo: .1, elmo: .1, espada: .08, lanca: .08 };
+  J.texPedra = tx; const cap = { pedra0: .3, pedra1: .3, pedra2: .3, tabua: .3, escudo: .1, elmo: .07, elmoF: .07, espada: .08, lanca: .08 };
   const PEDRA_FS = /* glsl */`vec3 nr=normalize(vNR),w=pesoTri(nr);vec3 q=vPR*.55+vS*7.;vec4 e=tri(tE,q,w);vec3 a1=cor2(e);vec4 p=tri(tP,vPR*.24+vS*3.,w);alb=mix(a1,cor2(p),smoothstep(.35,.6,p.a)*.6)*(.8+.4*fract(vS*17.))*1.15;rug=.92;vec3 d=triN(tEN,q,nr,w,1.)-nr;nw=normalize(nw+d*.8);vec4 r=texture2D(uRuido,vPW.xz*.15);alb=mix(alb,vec3(.075,.058,.042),smoothstep(.45,.75,r.x+.25*nw.y)*.55);oc=vD.y*(.5+.5*e.a);`;
   for (const k in TIPOS_D) {
     const n = Math.ceil(J.q.entulho * cap[k]), g0 = geometria(TIPOS_D[k][0]), g = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'aDados']) g.setAttribute(a, g0.attributes[a]); g.setIndex(g0.index); const s = new Float32Array(n * 2); g.setAttribute('aS', new THREE.InstancedBufferAttribute(s, 2));
     const m = new THREE.InstancedMesh(g, null, n); m.frustumCulled = false; m.count = 0; const pedra = k.startsWith('pedra');
     if (pedra) J.usa(m, { nome: 'dPedra', uni: tx, vsPars: 'attribute vec2 aS;attribute vec4 aDados;varying float vS;varying vec4 vD;', vsNormal: 'vS=aS.x;vD=aDados;', fsPars: 'uniform sampler2D tP,tPN,tE,tEN;varying float vS;varying vec4 vD;', fs: PEDRA_FS + 'molha(alb,rug,nw,.8);' });
-    else J.usa(m, { nome: 'dSolto', uni: uTexHumano(), vsPars: 'attribute vec2 aS;flat out float vM;out vec2 vAD;out vec2 vEsc;attribute vec4 aDados;flat out vec2 vQ;', vsNormal: 'vM=floor(aDados.x*12.75+.5);vAD=aDados.yz;vEsc=aDados.zw;vQ=aS;', fsPars: HUMANO_PARS + 'flat in vec2 vQ;', fs: 'float brasao=step(1.,vQ.x),pinta=0.,semc=fract(vQ.x)*9.,ferrugem=.95,sangue=.5,queima=vQ.y;vec3 pano=mix(' + CL_GLSL(0) + ',' + CL_GLSL(1) + ',brasao);vec3 pr0=vPR;' + HUMANO_FS.replace(/smoothstep\(\.95,\.1,vPR\.y\+\(ru\.x-\.5\)\*1\.1\)/, 'smoothstep(.35,.7,ru.x+.2)') });
+    else J.usa(m, { nome: 'dSolto', uni: uTexHumano(), vsPars: 'attribute vec2 aS;flat out float vM;out vec2 vAD;out vec2 vEsc;attribute vec4 aDados;flat out vec2 vQ;', vsNormal: 'vM=floor(aDados.x*12.75+.5);vAD=aDados.yz;vEsc=aDados.zw;vQ=aS;', fsPars: HUMANO_PARS + 'flat in vec2 vQ;', fs: 'float brasao=step(1.,vQ.x),pinta=0.,nobre=0.,elmoF=0.,semc=fract(vQ.x)*9.,ferrugem=.95,sangue=.5,queima=vQ.y;vec3 pano=mix(' + CL_GLSL(0) + ',' + CL_GLSL(1) + ',brasao);vec3 pr0=vPR;' + HUMANO_FS.replace(/smoothstep\(\.95,\.1,vPR\.y\+\(ru\.x-\.5\)\*1\.1\)/, 'smoothstep(.35,.7,ru.x+.2)') });
     m.customDepthMaterial = undefined; m.userData.semReflexo = 1; cena.add(m); F.tipos[k] = { m, n, s, lista: [], prox: 0, forma: TIPOS_D[k][1], raio: TIPOS_D[k][2] };
   }
   const M = new THREE.Matrix4(), q1 = _q(), ax = _v(), nn = _v();
