@@ -33,7 +33,7 @@ J.criaPos = function (R, cena, camera) {
       vec3 a=p-uAsa.xyz;d*=mix(1.,smoothstep(3.,16.,length(a*vec3(1.,.6,1.))),clamp(uAsa.w*1.3,0.,.9));return d*.023*uNevoaDen;}
     void main(){float dz=texture(tD,vU).r;vec3 fim=mundo(vU,dz);vec3 r=fim-uCamP;float L=length(r);r/=L;float ceu=step(.99999,dz);float M=min(L,240.);if(ceu>.5)M=240.;
       if(r.y>.0){float sobe=(95.-uCamP.y)/max(r.y,.001);if(uCamP.y<95.)M=min(M,sobe);}
-      const int N=PASSOS;float j=ign(gl_FragCoord.xy+3.);vec3 soma=vec3(0.);float tr=1.;float ant=0.;float mu=dot(r,uSolDir);float g=.62;float hg=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)*.0796;float fase=min(hg,.62)*.34+.022;
+      const int N=PASSOS;float j=ign(gl_FragCoord.xy+3.);vec3 soma=vec3(0.);float tr=1.;float ant=0.;float mu=dot(r,uSolDir);float g=.62;float hg=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)*.0796;float fase=min(hg,.40)*.30+.022;
       for(int i=0;i<N;i++){float f=(float(i)+j)/float(N);float t=M*f*f*.85+M*f*.15;float dt=t-ant;ant=t;vec3 p=uCamP+r*t;
         float ru=texture(uRuido3,p*vec3(.0105,.019,.0105)+vec3(uVento.x,0.,uVento.y)*-uT*.011).r*.68+texture(uRuido3,p*vec3(.034,.05,.034)-vec3(uVento.x,.2,uVento.y)*uT*.03).r*.32;
         float d=dens(p,ru);if(d<1e-5)continue;vec4 sc=uSM*vec4(p,1.);float so=1.;if(all(greaterThan(sc.xyz,vec3(.002)))&&all(lessThan(sc.xyz,vec3(.998))))so=step(sc.z-.0015,unpackRGBAToDepth(texture(tS,sc.xy)));
