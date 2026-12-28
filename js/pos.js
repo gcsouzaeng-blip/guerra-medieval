@@ -37,11 +37,11 @@ J.criaPos = function (R, cena, camera) {
       for(int i=0;i<N;i++){float f=(float(i)+j)/float(N);float t=M*f*f*.85+M*f*.15;float dt=t-ant;ant=t;vec3 p=uCamP+r*t;
         float ru=texture(uRuido3,p*vec3(.0105,.019,.0105)+vec3(uVento.x,0.,uVento.y)*-uT*.011).r*.68+texture(uRuido3,p*vec3(.034,.05,.034)-vec3(uVento.x,.2,uVento.y)*uT*.03).r*.32;
         float d=dens(p,ru);if(d<1e-5)continue;vec4 sc=uSM*vec4(p,1.);float so=1.;if(all(greaterThan(sc.xyz,vec3(.002)))&&all(lessThan(sc.xyz,vec3(.998))))so=step(sc.z-.0015,unpackRGBAToDepth(texture(tS,sc.xy)));
-        vec3 li=uNevoaCor*(.36+.3*ru)+uSolCor*so*fase;
+        vec3 li=uNevoaCor*mix(vec3(.78,.90,1.06),vec3(1.12,1.02,.88),smoothstep(-.25,.95,mu))*(.36+.3*ru)+uSolCor*so*fase;
         for(int k=0;k<6;k++){vec3 q=uLF[k].xyz-p;float d2=dot(q,q);li+=uCF[k]*uLF[k].w/(5.+d2)*.075;}
         float e=exp(-d*dt);soma+=tr*(1.-e)*li;tr*=e;}
       // perspectiva aérea ao longe
-      float re=max(0.,(ceu>.5?0.:L)-110.);float altM=max(0.,fim.y-20.);float a=(1.-exp(-re*.00165*(.65+.35*uNevoaDen)*exp(-altM*.0024)));vec3 aer=uNevoaCor*(1.+.25*max(mu,0.))+uSolCor*pow(max(mu,0.),9.)*.03;soma+=tr*a*aer;tr*=1.-a;
+      float re=max(0.,(ceu>.5?0.:L)-110.);float altM=max(0.,fim.y-20.);float a=(1.-exp(-re*.00120*(.65+.35*uNevoaDen)*exp(-altM*.0024)));vec3 aer=uNevoaCor*mix(vec3(.66,.80,1.0),vec3(1.24,1.06,.84),smoothstep(-.25,.95,mu))+uSolCor*pow(max(mu,0.),9.)*.03;soma+=tr*a*aer;tr*=1.-a;
       o=vec4(soma,tr);}`.replace('PASSOS', q.vol), uNev);
   mVol.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <packing>', THREE.ShaderChunk.packing); };
   const mVolB = pass(`uniform sampler2D tA;void main(){float z=prof(vU);vec4 s=vec4(0.);float w=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 u=vU+vec2(x,y)/uRes;float k=exp(-float(x*x+y*y)*.22)*exp(-abs(prof(u)-z)*1.6/(1.+z*.12));s+=texture(tA,u)*k;w+=k;}o=s/w;}`, { tA: v(null) });
@@ -50,7 +50,7 @@ J.criaPos = function (R, cena, camera) {
     vec4 vv=vec4(0.);float ao=0.,w=0.;vec2 p=vU*uMeia-.5,b=floor(p),f=p-b;for(int i=0;i<4;i++){vec2 of=vec2(i&1,i>>1);vec2 u=(b+of+.5)/uMeia;float k=(of.x>0.?f.x:1.-f.x)*(of.y>0.?f.y:1.-f.y)*(1./(.02+abs(prof(u)-z)/(1.+z*.1)))+1e-5;vv+=texture(tV,u)*k;ao+=texture(tAO,u).r*k;w+=k;}vv/=w;ao/=w;
     float L=dot(c.rgb,vec3(.3,.6,.1));ao=mix(ao,1.,smoothstep(1.5,6.,L));o=vec4(min(c.rgb,vec3(60.))*ao*vv.a+vv.rgb,1.);}`, { tC: v(null), tAO: v(null), tV: v(null), uMeia: v(new THREE.Vector2()) });
   // profundidade de campo
-  const uF = { uFoco: v(30), uFaixa: v(20), uFo: v(1) }, COC = `uniform float uFoco,uFaixa,uFo;float coc(float z){float lo=clamp((z-uFoco-uFaixa)/(uFaixa*3.5+uFoco*1.4),0.,1.);float pe=clamp((uFoco*.42-z)/(uFoco*.42+.01),0.,1.)*.8;return max(lo,pe)*uFo;}`;
+  const uF = { uFoco: v(30), uFaixa: v(20), uFo: v(1), uPe: v(.8) }, COC = `uniform float uFoco,uFaixa,uFo,uPe;float coc(float z){float lo=clamp((z-uFoco-uFaixa)/(uFaixa*3.5+uFoco*1.4),0.,1.);float pe=clamp((uFoco*.42-z)/(uFoco*.42+.01),0.,1.)*uPe;return max(lo,pe)*uFo;}`;
   const mDof = pass(COC + `uniform sampler2D tC;void main(){float z=prof(vU),c0=coc(z);vec3 s=texture(tC,vU).rgb;float w=1.;float a=uRes.x/uRes.y;float j=ign(gl_FragCoord.xy)*6.283;for(int i=0;i<26;i++){float r=sqrt((float(i)+.5)/26.),t=float(i)*2.399963+j;float R=r*.0115;vec2 u=vU+vec2(cos(t),sin(t)*a)*R;float zz=prof(u),c=coc(zz);float k=smoothstep(r-.12,r+.06,zz<z?c:min(c,max(c0,.0)));vec3 q=min(texture(tC,u).rgb,vec3(12.));s+=q*k;w+=k;}o=vec4(s/w,c0);}`, { tC: v(null), ...uF });
   const mDofC = pass(COC + `uniform sampler2D tC,tB;void main(){vec4 c=texture(tC,vU),b=texture(tB,vU);float k=smoothstep(.04,.30,max(coc(prof(vU)),0.));o=vec4(mix(c.rgb,b.rgb,k),1.);}`, { tC: v(null), tB: v(null), ...uF });
   // motion blur: câmera por reprojeção, dragão por mapa de velocidade
@@ -63,7 +63,7 @@ J.criaPos = function (R, cena, camera) {
     vec3 aces(vec3 c){c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c;vec3 a=c*(c+.0245786)-.000090537,b=c*(.983729*c+.4329510)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/b),0.,1.);}
     void main(){vec2 q=vU-.5;float r2=dot(q,q);vec2 ab=q*r2*.0045;vec3 c=vec3(texture(tC,vU+ab).r,texture(tC,vU).g,texture(tC,vU-ab).b);c+=texture(tB,vU).rgb*.07;c*=uEx;c*=1.-r2*.78;c=aces(c*1.12);
       // revelação: dessatura tudo menos os vermelhos quentes, contraste alto, sombra fria
-      float l=dot(c,vec3(.27,.62,.11));float quente=smoothstep(.02,.32,c.r-max(c.g,c.b)*1.02);float sat=mix(.70,1.,quente);sat=mix(sat,.12,uCinza);c=mix(vec3(l),c,sat);c=pow(c,vec3(1./2.2));vec3 s=c*c*(3.-2.*c);c=mix(c,s,.52);c=mix(c,c*vec3(.93,.99,1.05),(1.-l)*.6);
+      float l=dot(c,vec3(.27,.62,.11));float quente=smoothstep(.02,.32,c.r-max(c.g,c.b)*1.02);float sat=mix(.78,1.04,quente);sat=mix(sat,.12,uCinza);c=mix(vec3(l),c,sat);c=pow(c,vec3(1./2.2));vec3 s=c*c*(3.-2.*c);c=mix(c,s,.64);c*=mix(vec3(.90,.99,1.09),vec3(1.035,1.,.955),smoothstep(.08,.62,l));
       c=mix(c,vec3(.30,.02,.012)*(.4+c),uDano*smoothstep(.10,.62,r2*1.5)*.9);float gr=fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.,vec2(12.9898,78.233)))*43758.5453);c+=(gr-.5)*.030*(1.-l*.6);o=vec4(c,1.);}`, { tC: v(null), tB: v(null), uEx: v(1), uDano: v(0), uCinza: v(0), uChuva: U.uChuva });
 
   let W = 0, HH = 0, A = {};
@@ -85,7 +85,7 @@ J.criaPos = function (R, cena, camera) {
     mComp.uniforms.tC.value = A.cena.texture; mComp.uniforms.tAO.value = q.ao ? A.ao.texture : branca; mComp.uniforms.tV.value = A.vol2.texture; mComp.uniforms.uMeia.value.set(...meia); vai(mComp, A.a);
     if (cenaP) { const ac = R.autoClear; R.autoClear = false; P.profundidade.value = D; P.resolucao.value.set(W, HH); R.setRenderTarget(A.a); R.render(cenaP, camera); R.autoClear = ac; }
     let x = A.a, y = A.b; const troca = () => { [x, y] = [y, x]; };
-    if (q.dof && P.dofForca > .02) { uF.uFoco.value = P.foco; uF.uFaixa.value = P.faixa; uF.uFo.value = P.dofForca; cam.uRes.value.set(...meia); mDof.uniforms.tC.value = x.texture; vai(mDof, A.dof); mDofC.uniforms.tC.value = x.texture; mDofC.uniforms.tB.value = A.dof.texture; vai(mDofC, y); troca(); }
+    if (q.dof && P.dofForca > .02) { uF.uFoco.value = P.foco; uF.uFaixa.value = P.faixa; uF.uFo.value = P.dofForca; uF.uPe.value = P.dofPerto; cam.uRes.value.set(...meia); mDof.uniforms.tC.value = x.texture; vai(mDof, A.dof); mDofC.uniforms.tC.value = x.texture; mDofC.uniforms.tB.value = A.dof.texture; vai(mDofC, y); troca(); }
     if (q.mb && P.mbForca > .02) { if (fVel) fVel(A.vel, vpA); cam.uRes.value.set(W, HH); mMB.uniforms.tC.value = x.texture; mMB.uniforms.tVe.value = A.vel.texture; mMB.uniforms.uMb.value = P.mbForca; vai(mMB, y); troca(); }
     let f = x; A.bl.forEach((b, i) => { mBD.uniforms.tC.value = f.texture; mBD.uniforms.uPx.value.set(1 / f.width, 1 / f.height); mBD.uniforms.uLim.value = i ? 0 : 1.0 / P.ex; vai(mBD, b); f = b; });
     { const ac = R.autoClear; R.autoClear = false; for (let i = A.bl.length - 1; i > 0; i--) { mBU.uniforms.tC.value = A.bl[i].texture; mBU.uniforms.uPx.value.set(1 / A.bl[i].width, 1 / A.bl[i].height); vai(mBU, A.bl[i - 1]); } R.autoClear = ac; }

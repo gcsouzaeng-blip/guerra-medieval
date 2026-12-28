@@ -48,9 +48,11 @@ J.material = function (o) {
       .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         vec3 nw=inverseTransformDirection(normal,viewMatrix);vec3 Vw=normalize(cameraPosition-vPW);vec3 alb=vec3(.5);float rug=.8,met=0.,oc=1.,oe=1.;vec3 emi=vec3(0.);
         {${o.fs}}
-        diffuseColor.rgb=alb;float roughnessFactor=clamp(rug,.045,1.);float metalnessFactor=met;normal=normalize((viewMatrix*vec4(nw,0.)).xyz);`)
+        diffuseColor.rgb=alb;float metalnessFactor=met;normal=normalize((viewMatrix*vec4(nw,0.)).xyz);
+        // relevo menor que um pixel vira rugosidade: sem isso o molhado cintila
+        vec3 dNx=dFdx(normal),dNy=dFdy(normal);float rq2=clamp(rug,.045,1.);rq2*=rq2;float roughnessFactor=sqrt(sqrt(clamp(rq2*rq2+min(.55*(dot(dNx,dNx)+dot(dNy,dNy)),.30),0.,1.)));`)
       .replace('#include <normal_fragment_maps>', '').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=emi;')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*oe;reflectedLight.directDiffuse*=mix(1.,oc,.45);reflectedLight.directSpecular*=mix(1.,oc,.5);' + (o.fsLuz || ''));
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=oc;reflectedLight.indirectSpecular*=oc*oe;reflectedLight.directDiffuse*=mix(1.,oc,.45);reflectedLight.directSpecular*=mix(1.,oc,.5);' + (o.preen ? `{float fl=max(0.,dot(nw,Vw));vec3 lp=mix(uNevoaCor,uCeuCor,.35)*${o.preen.toFixed(2)}*(.35+.65*fl)*oc;reflectedLight.indirectDiffuse+=alb*(1.-met)*lp;reflectedLight.indirectSpecular+=alb*met*lp*.8;}` : '') + (o.fsLuz || ''));
   };
   m.customProgramCacheKey = () => o.nome; m.name = o.nome; return m;
 };
