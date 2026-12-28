@@ -38,7 +38,7 @@ fieldset button[aria-pressed=true]{color:var(--osso);border-color:var(--sangue);
 .pausa #pausado,.fim #final{display:flex}
 
 /* interface de jogo */
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.85);display:none}
+#hud{position:fixed;inset:0;pointer-events:none;font-variant-numeric:lining-nums;text-shadow:0 1px 3px rgba(0,0,0,.85);display:none}
 body:not(.carregando):not(.menu):not(.fim):not(.pausa) #hud{display:block}
 #mira{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:1px solid rgba(228,220,203,.55);transform:rotate(45deg) scale(.62)}
 #mira::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--osso)}
@@ -75,11 +75,18 @@ body:not(.carregando):not(.menu):not(.fim):not(.pausa) #hud{display:block}
 .cav{margin-top:6px}
 .trilho.baixo{animation:pisca .7s infinite alternate}
 @keyframes pisca{to{box-shadow:0 0 0 1px var(--brasa)}}
-#voo{position:absolute;right:calc(28px + var(--r1));top:calc(56px + var(--t1));display:grid;justify-items:end;color:var(--osso2);font-variant-numeric:tabular-nums}
+#voo{position:absolute;right:calc(28px + var(--r1));top:calc(56px + var(--t1));display:grid;justify-items:end;color:var(--osso2);font-variant-numeric:tabular-nums lining-nums}
 #voo b{font-weight:600;color:var(--osso);font-size:1.35rem}
 body:not([data-modo=voo]) #voo{display:none}
 #ajuda{position:absolute;right:calc(28px + var(--r1));bottom:calc(24px + var(--b1));display:grid;grid-template-columns:auto auto;gap:4px 12px;align-items:baseline;font-size:.98rem;transition:opacity .6s}
 #ajuda.some{opacity:0}
+/* letra maior no computador, onde se joga mais longe da tela */
+body:not(.toque) #objetivos{font-size:1.2rem}
+body:not(.toque) #objetivos .moral{font-size:1.1rem}
+body:not(.toque) .linha{font-size:1.14rem}
+body:not(.toque) #ajuda{font-size:1.1rem}
+body:not(.toque) .marca b{font-size:1.08rem}
+body:not(.toque) #voo{font-size:1.1rem}
 #ajuda div{display:contents}
 #ajuda kbd{font:600 .92rem/1.2 Grenze,serif;text-align:right;color:var(--osso)}
 #ajuda span{color:#cfc5b1}
@@ -92,6 +99,8 @@ body:not([data-modo=voo]) #voo{display:none}
 .marca.alvo i{border-color:var(--brasa)}
 .marca.rival i{border-color:#fff;background:var(--sangue)}
 .marca.meu i{border-color:var(--azul);background:var(--azul)}
+.marca.ordem i{width:14px;height:14px;left:-7px;top:-7px;transform:none;border:2px solid #dfe9ff;border-radius:50%;background:none;box-shadow:0 0 0 4px var(--azul)}
+.marca.ordem b{color:#dfe9ff}
 .marca.tropa{z-index:-1}
 .marca.tropa i{left:-5px;top:-5px;width:10px;height:10px}
 .marca.aliada i,#objetivos .ali i{border-radius:50%;border-color:#dfe9ff;background:var(--azul);transform:none}
@@ -133,7 +142,7 @@ body.toque:not(.menu):not(.carregando):not(.pausa):not(.fim) #toque{display:bloc
   #botoes{grid-template-columns:repeat(3,68px)}
   #chefe{top:auto;bottom:calc(200px + var(--b1));width:70vw}
   .toque #chefe{bottom:calc(216px + var(--b1))}
-  #fala{top:30%;font-size:1.2rem}
+  #fala{top:37%;font-size:1.2rem}
 }
 @media (max-height:460px){.menu #inicio{gap:10px;justify-content:flex-start;padding-top:calc(14px + var(--t1))}h1{font-size:2.1rem}.sub{font-size:1rem;max-width:none}.escolhas{gap:0}#dica{max-width:none;font-size:.95rem;margin:0}.forte{padding:8px 24px}#fala{top:calc(14px + var(--t1));left:58%;width:44vw;font-size:1.15rem}#chefe{top:auto;bottom:calc(14px + var(--b1));width:34vw;left:44%}}
 @media (prefers-reduced-motion:reduce){.trilho.baixo,.marca.perigo i{animation:none}}

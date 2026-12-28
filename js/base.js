@@ -22,6 +22,8 @@ function ruido2(x, y) {
 function fbm2(x, y, o = 4) { let s = 0, a = .5; for (let i = 0; i < o; i++) { s += a * ruido2(x, y); const t = x * 1.6 + y * 1.2; y = y * 1.6 - x * 1.2; x = t; a *= .5; } return s; }
 function crista2(x, y, o = 5) { let s = 0, a = .5, p = 1; for (let i = 0; i < o; i++) { let n = 1 - Math.abs(ruido2(x, y)); n *= n; s += a * n * p; p = prende(n * 1.6); const t = x * 1.6 + y * 1.2; y = y * 1.6 - x * 1.2; x = t; a *= .5; } return s; }
 
+// altura máxima de voo, igual para os dois dragões
+const TETO = 240;
 // cores dos dois lados: 0 inimigo (vermelho), 1 aliado (azul)
 const COR_LADO = [[.36, .020, .011], [.022, .125, .52]], CL_GLSL = l => `vec3(${COR_LADO[l]})`;
 // malhas empacotadas em dados/malhas.js

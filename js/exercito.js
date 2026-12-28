@@ -118,7 +118,12 @@ J.criaExercito = function (cena) {
     else { const pr = k >= 0 ? suave(0, .3, k) * (1 - suave(.32, .5, k)) : 0, e = k >= 0 ? suave(.32, .5, k) * (1 - suave(.65, 1, k)) : 0, pront = modo === 1 || modo === 2 || modo === 6 ? 1 : 0; P.set([am, .08 + .18 * cor + e * .3 - pr * .1, .05 + pront * .13, mistura(-.2, -.7, pront) - pr * 1.7 - e * .5 + re, mistura(-.6, -1.1, pront) - pr * .3 + e * .9, mistura(-.45, -.95, pront) + re, mistura(-1, -1.2, pront), -.2 - pr * .4 + e * .4, .2, pront * -.2 - pr * .45 + e * .7, 0]); }
   };
   const renasce = s => { const g = sorteia(s.lado ? X.linhaA : X.grupos.filter(g => !g.lado && !g.muro && g !== X.guarda)); Object.assign(s, { x: entre(-60, 60), z: s.lado ? entre(196, 214) : entre(-150, -120), est: S_NORMAL, tE: 0, hp: (s.tipo === 2 ? 26 : 42) * (s.lado ? 1.45 : 1), fogo: 0, queima: 0, sangue: 0, solto: false, contado: false, medo: 0, foge: 0, atk: -1, vx: 0, vz: 0, grp: g, muro: false }); s.q.identity(); s.y = J.chaoY(s.x, s.z, 99); X.vivos[s.lado]++; };
-  X.avanca = () => { X.linhaA.forEach((g, i) => { g.dz = i === 2 ? 112 : 82; g.vel = 2.6; }); X.linhaI.forEach(g => { g.dz = 90; }); };
+  X.ordena = (x, z) => {
+    const vivos = X.linhaA.filter(g => !g.vazio && g.vivos); if (!vivos.length) return null;
+    const r = Math.hypot(x, z + 10); if (r > 400) { x *= 400 / r; z = (z + 10) * 400 / r - 10; } if (Math.abs(x - CASTELO.x) < CASTELO.a + 8 && Math.abs(z - CASTELO.z) < CASTELO.b + 8 && J.castelo.brecha < 26) z = CASTELO.z + CASTELO.b + 14;
+    const pe = vivos.filter(g => g.tipo !== 2); for (const g of vivos) { const i = pe.indexOf(g), sul = z < g.z ? 1 : -1; g.dx = x + (i < 0 ? 0 : (i - (pe.length - 1) / 2) * 19); g.dz = z + (i < 0 ? 15 * sul : 0); g.yaw = Math.atan2(g.dx - g.x, g.dz - g.z); g.vel = 3.5; g.ordem = true; } for (const s of S) if (s.lado) { s.medo *= .25; s.foge = 0; } return _v(x, T.alt(x, z), z);
+  };
+  X.avanca = () => { X.linhaA.forEach((g, i) => { if (g.ordem) return; g.dz = i === 2 ? 112 : 82; g.vel = 2.6; }); X.linhaI.forEach(g => { g.dz = 90; }); };
   // cada pelotão tem um porta-estandarte; se ele cai, outro soldado assume
   let tP = 0; const passoPelotoes = dt => {
     if ((tP -= dt) < 0) { tP = .25; for (const g of X.grupos) g.cx = g.cy = g.cz = g.vivos = 0; for (const s of S) if (s.est !== S_MORTO && !s.contado && s.y > -900) { const g = s.grp; g.cx += s.x; g.cy += s.y; g.cz += s.z; g.vivos++; if (!g.porta || g.porta.est === S_MORTO || g.porta.contado || g.porta.grp !== g) g.porta = s; } for (const g of X.grupos) if (g.vivos) { g.cx /= g.vivos; g.cy /= g.vivos; g.cz /= g.vivos; } }
